@@ -12,6 +12,8 @@ Discuter en duplex avec un agent dans Hermes Desktop, interrompre sa réponse et
 
 Si Desktop tourne sur une autre machine, installe le ZIP côté serveur et copie son fichier `desktop/plugin.js` côté Desktop, dans `<HERMES_HOME>/desktop-plugins/talk-desktop/plugin.js`. Recharge ensuite les plugins de Desktop.
 
+Clique sur le bouton micro pour appeler. Le plugin n'écoute pas en arrière-plan, ne détecte pas de mot-clé et n'active pas le micro automatiquement.
+
 ## Choisir une voix
 
 Ouvre les réglages Live Voice pour choisir le profil, le micro, la sortie audio et la voix. Le choix explicite d'une voix et la préécoute exigent le **Codex officiel `0.173.0`**. Place-le dans [l'emplacement dédié](voices.md#codex-version) si tu veux conserver ton Codex habituel. Le choix par défaut n'envoie pas de voix explicite au fournisseur.
@@ -19,3 +21,5 @@ Ouvre les réglages Live Voice pour choisir le profil, le micro, la sortie audio
 **Listen** préécoute la voix sélectionnée sans ouvrir le micro et sans enregistrer le choix. La préécoute requiert [une connexion Codex séparée](voices.md#preview) et peut être décomptée du quota vocal ChatGPT. La langue de l'interface ne change pas la voix ni la langue de la conversation.
 
 Pour revenir en arrière ou désinstaller le plugin, suis le [guide de mise à jour et de retour arrière](update-and-rollback.md). Hermes GPT Live Voices reprend le projet [Hermes Live Voice de Synero](https://github.com/Synero/hermes-live-voice), sous [licence MIT](../LICENSE).
+
+Les retours d'expérience, rapports de bugs, suggestions et corrections de traduction sont les bienvenus. Le [guide de contribution](../CONTRIBUTING.md) explique comment ouvrir une issue ou proposer une modification.
