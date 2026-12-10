@@ -8,9 +8,13 @@ For per-profile voice selection and preview, use the official [Codex CLI `0.173.
 
 The default request is `gpt-live-1.1-codex` over WebRTC v3. Codex `0.174.0` no longer exposes the explicit session voice selector. Unsupported combinations refuse to use a saved explicit choice rather than silently switching to the provider default or to a different engine. You can explicitly select **Provider default** to omit the voice override. The voice catalogue lists what the installed runtime reports. It does not guarantee that the provider will accept a voice for your account or confirm what timbre it actually used.
 
+If Codex rejects an expired or revoked login, sign in again on the backend machine and start a new call. A new call opens its own app-server process. Do not copy or delete credential files to recover a call.
+
 ## Save a voice
 
 In Live Voice settings, choose the agent and a Codex voice, then save. Preferences belong to the authenticated Hermes profile, not to the shared ChatGPT account. Gateways using the same Hermes data root and profile share that preference; different roots stay separate. If another window saved a choice first, reload the current choice before trying again. An explicit import may be offered for one older unassigned Codex choice. It does not apply the old setting to all profiles.
+
+Arrullo appears under **Español (México)** with Tinta when Codex lists it. This label describes regional emphasis, not which languages a voice can speak.
 
 ## Preview
 
@@ -29,6 +33,8 @@ The optional `settings.json` goes next to `plugin.yaml` in the backend installat
 | `liveModel` | Requested Codex Live model ID. Defaults to `gpt-live-1.1-codex`; an override is not proof of availability. |
 | `codexAgentModel` | Optional Codex `thread/start` model in either delegation mode. It is not the Live model or the model of the focused Hermes chat. |
 | `delegation` | `client` delegates to the focused Hermes chat and is the default. `server` opts into task execution through the Codex agent on the backend. |
+
+In the default Codex mode, follow-up tasks queue in order for the chat attached when you started the call. Requests expire after ten minutes in the queue, are refused if **Work in the chat** is off when their turn comes, and are discarded if you hang up. Long results are sent to GPT-Live in ordered fragments without a length cutoff. The chat still holds the original, including any code blocks omitted from spoken responses.
 
 **Interface language** follows Desktop by default or uses the override you select. It changes labels and status messages, not the selected voice or model-facing language. [Model context language](model-context-language.md) explains the separate language setting used for the call.
 

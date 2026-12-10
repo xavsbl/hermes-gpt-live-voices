@@ -35,7 +35,7 @@ const VOICES = ['marin', 'cedar', 'alloy', 'echo', 'shimmer', 'verse', 'sage', '
 // Decorative labels only. The gateway determines which Codex IDs are offered.
 const V3_MULTILINGUAL_LABELS = new Set(['cove', 'juniper', 'maple', 'spruce', 'ember', 'vale', 'breeze', 'arbor', 'sol'])
 const V3_REGIONAL_LABELS = new Map(Object.entries({
-  aube: ['Aube', 'Français'], bubbie: ['Bubbie', 'English'],
+  arrullo: ['Arrullo', 'Español (México)'], aube: ['Aube', 'Français'], bubbie: ['Bubbie', 'English'],
   haetsal: ['Haetsal', '한국어'], hanul: ['Hanul', '한국어'], himari: ['Himari', '日本語'],
   leher: ['Leher', 'हिन्दी'], miko: ['Miko', 'Deutsch'], neer: ['Neer', 'हिन्दी'],
   rindo: ['Rindo', '日本語'], rio: ['Rio', 'Português (Brasil)'],
@@ -1608,7 +1608,7 @@ const DE = {
   'The tool ': 'Das Tool ', ' failed: ': ' ist fehlgeschlagen: ', '(code block omitted)': '(Codeblock ausgelassen)',
   'The user was just chatting, not asking for work. Reply briefly and naturally; if they were asking about something in progress, tell them you are still on it. Nothing to run.': 'Der Nutzer hat nur geplaudert und keine Aufgabe gestellt. Antworte kurz und natürlich. Falls nach einer laufenden Aufgabe gefragt wurde, sage, dass du noch daran arbeitest. Es ist nichts auszuführen.',
   'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.': 'Ich kann das nicht ausführen: „Im Chat arbeiten“ ist deaktiviert. Bitte aktiviere die Option in den Mikrofoneinstellungen.',
-  'A task is already in progress. Tell the user you are still on it; if what they said is a correction it will be reflected in the result, if it is something new, wait for the current one to finish.': 'Eine Aufgabe läuft bereits. Sage, dass du noch daran arbeitest. Eine Korrektur wird im Ergebnis berücksichtigt; bei einer neuen Aufgabe warte, bis die aktuelle abgeschlossen ist.',
+  'A task is already in progress. Tell the user this request is queued and will be sent to the chat when its turn comes.': 'Eine Aufgabe läuft bereits. Sage dem Nutzer, dass diese Anfrage in der Warteschlange steht und der Reihe nach an den Chat gesendet wird.',
   'The task could not be completed in the chat.': 'Die Aufgabe konnte im Chat nicht abgeschlossen werden.', 'result: ': 'Ergebnis: ',
   'Task result (answer the user with this, briefly and naturally): ': 'Aufgabenergebnis (antworte dem Nutzer kurz und natürlich damit): ',
   'The queued task went stale and was not run. Tell the user that if they still want it, to say it again and you will run it right away.': 'Die Aufgabe in der Warteschlange ist veraltet und wurde nicht ausgeführt. Bitte den Nutzer, sie erneut zu nennen, falls sie noch erledigt werden soll.',
@@ -1867,7 +1867,7 @@ function captureCall(profile, endpoint = null) {
   const localChat = focused?.connectionId === null && get(state.connectionId) === null
   const call = {
     chat: null, rest: endpoint?.rest, closed: false, handoff: 'client', delegating: null, busy: false, uiLocale: 'en',
-    queue: null, lastAppendedId: '', cancelDelegation: null,
+    queue: [], lastAppendedId: '', cancelDelegation: null,
   }
   if (!sid || (state.focusedSessionOwner && !scopedChat && !localChat) || chatConnection !== (endpoint?.connection ?? connection) ||
       chatProfile !== (endpoint?.profile ?? (profile || gatewayProfile))) return call
@@ -2007,7 +2007,7 @@ async function delegateToChat(text, voiceContext, call, onNotice) {
     const out = (errText || finalText || acc).trim()
     if (errText) onNotice?.('handoff.failed')
     else if (!out) onNotice?.('handoff.noText')
-    return out ? out.slice(0, 4000) : tr('El agente terminó sin texto visible.', 'The agent finished without visible text.')
+    return out || tr('El agente terminó sin texto visible.', 'The agent finished without visible text.')
   } finally {
     call.delegating = null
     call.cancelDelegation = null
@@ -2026,7 +2026,7 @@ async function runVoiceTool(ctx, callId, name, args, dc, call) {
       dc.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: tr('[El agente real YA está trabajando en el chat del usuario con esta petición. Ahora dile al usuario UNA sola frase muy breve (máximo 8 palabras) en SU idioma confirmando que lo estás gestionando; no des resultados aún.]', '[The real agent is ALREADY working on this request in the user’s chat. Now say ONE very short sentence (at most 8 words) in THEIR language confirming that you are handling it; do not give any results yet.]', '[Der eigentliche Agent bearbeitet diese Anfrage BEREITS im Chat. Sage jetzt EINEN sehr kurzen Satz (höchstens 8 Wörter) in der Sprache des Nutzers, dass du dich darum kümmerst. Nenne noch keine Ergebnisse.]') }] } }))
       dc.send(JSON.stringify({ type: 'response.create' }))
     } catch {}
-    output = await delegateToChat(String((args && (args.request || args.text)) || ''), '', call, key => { notice = key })
+    output = (await delegateToChat(String((args && (args.request || args.text)) || ''), '', call, key => { notice = key })).slice(0, 4000)
   } else {
     try {
       const r = await call.rest('/tool', { method: 'POST', body: { language: LANGUAGE, name: name, arguments: args || {} }, timeoutMs: 125000 })
@@ -2083,15 +2083,27 @@ function _delegationVoiceContext(request, turnId, now = Date.now()) {
 
 function _delegRespond(dc, itemId, text, channel) {
   try {
-    let content = String(text || '').slice(0, 3500)
-    if (channel === 'speakable') {
-      const encoder = new TextEncoder()
-      let bytes = 0
-      content = Array.from(content).filter(c => (bytes += encoder.encode(c).length) <= 500).join('')
+    // Match Codex's 500-byte append limit. The ordered channel preserves the
+    // pieces, and iterating by code point keeps UTF-8 characters intact.
+    const encoder = new TextEncoder()
+    const send = piece => dc.send(JSON.stringify({ type: 'delegation.context.append', delegation_item_id: itemId,
+      ...(channel ? {channel} : {}), content: [{ type: 'input_text', text: piece }] }))
+    let piece = '', bytes = 0
+    for (const char of String(text || '')) {
+      const size = encoder.encode(char).length
+      if (bytes + size > 500) { send(piece); piece = ''; bytes = 0 }
+      piece += char
+      bytes += size
     }
-    dc.send(JSON.stringify({ type: 'delegation.context.append', delegation_item_id: itemId,
-      ...(channel ? {channel} : {}), content: [{ type: 'input_text', text: content }] }))
+    send(piece)
   } catch {}
+}
+
+function _chatWorkAllowed(ctx, dc, itemId, call) {
+  if ((ctx.storage.get(KEY_CHAT) || '1') !== '0') return true
+  pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.disabled'))
+  _delegRespond(dc, itemId, tr('No puedo ejecutar tareas: "Trabajar en el chat" está desactivado. Pídele al usuario que lo active en la configuración del micrófono.', 'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.'))
+  return false
 }
 
 function handleDelegation(ctx, msg, dc, call) {
@@ -2115,23 +2127,18 @@ function handleDelegation(ctx, msg, dc, call) {
     _delegRespond(dc, itemId, tr('El usuario solo estaba conversando, no pidiendo trabajo. Responde tú breve y natural; si te estaba preguntando por algo en curso, dile que sigues en eso. No hay nada que ejecutar.', 'The user was just chatting, not asking for work. Reply briefly and naturally; if they were asking about something in progress, tell them you are still on it. Nothing to run.'))
     return
   }
-  const chatWork = (ctx.storage.get(KEY_CHAT) || '1') !== '0'
-  if (!chatWork) {
-    pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.disabled'))
-    _delegRespond(dc, itemId, tr('No puedo ejecutar tareas: "Trabajar en el chat" está desactivado. Pídele al usuario que lo active en la configuración del micrófono.', 'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.'))
-    return
-  }
+  if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
   const voiceContext = _delegationVoiceContext(req, turnId)
   if (call.busy) {
-    call.queue = { req, itemId, voiceContext, at: Date.now() }
+    call.queue.push({ req, itemId, voiceContext, at: Date.now() })
     pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.queued', {request: req.slice(0, 100)}))
-    _delegRespond(dc, itemId, tr('Ya hay una tarea en curso. Dile al usuario que sigues trabajando en eso; si lo que dijo es una corrección, se verá reflejada en el resultado, y si es algo nuevo, espera a que termine lo actual.', 'A task is already in progress. Tell the user you are still on it; if what they said is a correction it will be reflected in the result, if it is something new, wait for the current one to finish.'))
+    _delegRespond(dc, itemId, tr('Ya hay una tarea en curso. Dile al usuario que esta petición está en cola y se enviará al chat cuando le toque.', 'A task is already in progress. Tell the user this request is queued and will be sent to the chat when its turn comes.'))
     return
   }
-  _runDelegation(dc, itemId, req, voiceContext, call)
+  _runDelegation(ctx, dc, itemId, req, voiceContext, call)
 }
 
-function _runDelegation(dc, itemId, req, voiceContext, call) {
+function _runDelegation(ctx, dc, itemId, req, voiceContext, call) {
   call.busy = true
   ;(async () => {
     let out = ''
@@ -2150,13 +2157,14 @@ function _runDelegation(dc, itemId, req, voiceContext, call) {
     _delegRespond(dc, itemId, tr('Resultado de la tarea (respóndele al usuario con esto, breve y natural): ', 'Task result (answer the user with this, briefly and naturally): ') + forVoice, 'speakable')
   })().catch(() => {}).then(() => {
     call.busy = false
-    const q = call.queue
-    call.queue = null
     if (call.closed) return
-    if (q && Date.now() - q.at < 600000) {
-      pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.resuming', {request: q.req.slice(0, 100)}))
-      _runDelegation(dc, q.itemId, q.req, q.voiceContext, call)
-    } else if (q) {
+    for (let q; (q = call.queue.shift());) {
+      if (!_chatWorkAllowed(ctx, dc, q.itemId, call)) continue
+      if (Date.now() - q.at < 600000) {
+        pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.resuming', {request: q.req.slice(0, 100)}))
+        _runDelegation(ctx, dc, q.itemId, q.req, q.voiceContext, call)
+        return
+      }
       pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.stale'))
       _delegRespond(dc, q.itemId, tr('La tarea en cola quedó obsoleta y no se ejecutó. Dile al usuario que si todavía la quiere, la repita y la ejecutas al tiro.', 'The queued task went stale and was not run. Tell the user that if they still want it, to say it again and you will run it right away.'))
     }
@@ -2586,7 +2594,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     closed = true
     call.closed = true
     call.outputBuffer = null
-    call.queue = null
+    call.queue = []
     call.cancelDelegation?.()
     if (!startupPending) unlisten?.()
     if (bus.stage === 'connected') playChime('hangup')
