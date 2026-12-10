@@ -1,0 +1,13 @@
+# Update, roll back or remove Hermes GPT Live Voices
+
+## Update or roll back
+
+1. Download the named plugin ZIP from [GitHub Releases](https://github.com/xavsbl/hermes-gpt-live-voices/releases) and verify its SHA-256. To roll back, use the previous known-good ZIP or backup. Check that the older version can read your current saved preferences before using it.
+2. Hang up and stop the backend and Desktop. Back up the entire `plugins/talk-desktop` backend folder and, if present, the matching `desktop-plugins/talk-desktop` renderer folder and its package marker. Keep these backups outside the plugin directories.
+3. Extract the target ZIP into a staging folder. Copy your current `settings.json` and `data/voice-usage.json` from the backend folder to the same paths in staging if they exist. On rollback, use the current copies instead of restoring old settings and usage from the old ZIP's backup. If you have other local files alongside the plugin code, identify and preserve them before replacing anything.
+4. Move the current code folders aside together and put the staged backend at `plugins/talk-desktop`. Do not unpack over existing files. Leave the `talk-desktop-private` preference data and all OAuth files untouched. Restart the backend and let Hermes generate the matching Desktop half. If you installed a renderer manually on a separate machine, replace it with `desktop/plugin.js` from the same ZIP.
+5. Open Desktop, reload plugins if needed, and confirm the plugin is active in the intended profile and that your saved settings are present. Keep the backups until both halves are working again.
+
+## Remove
+
+Hang up, disable **Live Voice** in Desktop and run `hermes plugins remove talk-desktop` in each Hermes profile with an installed copy. Reload Desktop plugins or restart Desktop to clear the managed renderer. If you manually copied the renderer to another machine, remove only that manually installed `desktop-plugins/talk-desktop` folder. The `talk-desktop-private` directories hold plugin data and are not part of the code package. Keep them if you want to retain saved preferences. Removal does not uninstall Hermes or Codex or sign you out.

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.zip
+*.log
+.env
+.env.*
+auth.json
+credentials.json
+*.pem
+*.key
+*.pfx
+*.p12
+/settings.json
+/data/
