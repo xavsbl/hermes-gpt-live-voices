@@ -3061,13 +3061,6 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
   if (call.closed) return
   const t = msg && msg.type
   if (!t) return
-  // A refused or delegated final cannot be shared or pair its reply with a
-  // different, unanswered user turn. Ignore duplicate finals without flushing it.
-  if (t === 'turn.done' && msg.turn?.role === 'user' && call.requestedTurns?.has(msg.turn.id)) {
-    if (!call.finishedTurns.has(msg.turn.id)) call.remember?.({type:'output_audio_buffer.cleared'})
-  } else {
-    call.remember?.(msg, call.outputBuffer)
-  }
   // ── Codex Live-1: protocolo v3/frameless ──
   if (t === 'session.started' || t === 'session.updated') {
     const model = msg.session?.model
@@ -3467,6 +3460,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     // succeeded. Refuse it, retaining only IDs so a late final or replay
     // cannot revive it. Media, transcript and usage events still flow.
     const earlyTurns = new Set(), earlyTools = new Map()
+    if (review?.grant) call.remember = spokenHistory(review.grant, call.finishedTurns, earlyTurns)
     const refuseOpeningWork = () => {
       const key = 'handoff.notConfirmed'
       if (!call.work) workRefused(call, key)
@@ -3485,16 +3479,13 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
           : type === 'response.output_item.added' && msg.item?.type === 'function_call' ? msg.item.call_id : null
         if (validVoiceId(partial) && !earlyTools.has(partial)) earlyTools.set(partial, 'pending')
       }
+      // Observe the original event once, before dispatch can retire a turn or
+      // refuse a handoff. Until both gates open, keep only IDs, never speech.
+      if (type) call.remember?.(msg, call.outputBuffer, opened)
       if (type === 'delegation.created' && call.handoff !== 'server') {
         const {id, user_bidi_turn_id: turnId} = msg.item || {}
         if (!opened || earlyTurns.has(turnId)) {
-          call.remember?.(msg, call.outputBuffer)
-          if (validVoiceId(turnId)) {
-            earlyTurns.add(turnId)
-            // Before the ACK the redial collector does not exist yet. Keep the
-            // refusal on the call so a delayed final cannot seed that collector.
-            call.requestedTurns.add(turnId)
-          }
+          if (validVoiceId(turnId)) earlyTurns.add(turnId)
           if (!validVoiceId(id) || call.delegationIds.has(id)) return
           call.delegationIds.add(id)
           _delegRespond(dc, id, refuseOpeningWork())
@@ -3664,7 +3655,6 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       if (closed) return handle
       requireReview()
       if (review?.grant) {
-        call.remember = spokenHistory(review.grant)
         const history = initialItems ? 'continuity.sent' : review.status
         bus.set({history})
         pushTranscript('sys', uiMessage(uiLocale,history))
@@ -5068,9 +5058,12 @@ function recentExcerpts(written, grant) {
 
 // Only final V3 turns from an admitted automatic call. Never promote transcript
 // deltas, delegated work, system notices or a cancelled answer into memory.
-function spokenHistory(grant) {
+function spokenHistory(grant, retired, provisional) {
   let question = null, pending = null
-  const seen = new Set()
+  // Retirement or delegation can precede the first final. Only an observed
+  // turn.done is a duplicate when it arrives again.
+  const finals = new Set(), delegated = new Set()
+  const excluded = id => retired.has(id) || provisional.has(id) || delegated.has(id)
   // IDs belong to one call. Do not retain evicted pairs or send IDs on redial.
   const origins = new WeakMap()
   const discard = () => { pending = null; question = null }
@@ -5080,28 +5073,31 @@ function spokenHistory(grant) {
     pending = null
     expireSpeech(grant)
   }
-  return (msg, buffer) => {
+  return (msg, buffer, opened) => {
     if (autoChats.get(grant.key) !== grant) return discard()
     if (msg.type === 'output_audio_buffer.stopped') return buffer?.interrupted ? discard() : save()
     if (msg.type === 'delegation.created') {
       // A handoff can arrive after playout, even if chat work is disabled.
       const id = msg.item?.user_bidi_turn_id
       const linked = validVoiceId(id)
-      // An early handoff must not pair its reply with an unfinished older question.
-      if (!linked || !seen.has(id) || question?.id === id || origins.get(pending) === id) discard()
-      if (linked) seen.add(id)
+      if (!linked || !finals.has(id) || question?.id === id || origins.get(pending) === id) discard()
+      if (linked) delegated.add(id)
+      if (!opened) return
       grant.spoken = grant.spoken.filter(pair => !origins.has(pair) || (linked && origins.get(pair) !== id))
       expireSpeech(grant)
       return
     }
     if (msg.type === 'output_audio_buffer.cleared' || msg.type === 'error') return discard()
-    if (msg.type !== 'turn.done') return
     const turn = msg.turn
+    if (msg.type === 'turn.created' && turn?.role === 'user' && !finals.has(turn.id)) return discard()
+    if (msg.type !== 'turn.done') return
     if (!validVoiceId(turn?.id)) return discard()
-    if (seen.has(turn.id)) return
-    seen.add(turn.id)
+    if (finals.has(turn.id)) return
+    finals.add(turn.id)
+    // Fail closed on ambiguous ordering. A late first final breaks the pair;
+    // its answer must not be joined to a different unanswered question.
+    if (!opened || (turn.role === 'user' && excluded(turn.id)) || !eligibleSpeech(turn)) return discard()
     const text = turn.transcript
-    if (!eligibleSpeech(turn)) return discard()
     if (turn.role === 'user') { pending = null; question = {id:turn.id, text}; return }
     if (turn.role !== 'assistant' || !question || buffer?.interrupted) return discard()
     pending = {question:question.text, answer:text, at:Date.now()}
