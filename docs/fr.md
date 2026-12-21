@@ -19,7 +19,7 @@ Sur deux machines, installe le backend sur le serveur. Côté Desktop, copie `de
 
 ## Premier appel
 
-1. Ouvre une discussion. Clique sur la roue dentée **Configurer GPT Live Voice** près du micro. Choisis l’agent, l’entrée et la sortie audio. Sélectionne **Voix par défaut de ChatGPT** ou une voix Codex compatible, puis **Enregistrer**. Ce choix appartient au profil Hermes, pas au compte ChatGPT partagé.
+1. Ouvre une discussion. Clique sur la roue dentée **Configurer GPT Live Voice** près du micro. Choisis l’entrée et la sortie audio. Pour les tâches, utilise **Auto (fenêtre active)** ou le profil de la discussion. Sur un nouveau profil, garde **Voix par défaut de ChatGPT** sans enregistrer. Pour changer de voix, choisis une voix Codex compatible puis clique sur **Enregistrer**. Ce choix appartient au profil Hermes, pas au compte ChatGPT partagé.
 2. **Travailler dans la discussion** autorise les tâches dans le chat en mode client. Désactive cette option pour discuter sans lui confier de travail. Elle ne commande pas le partage de l’historique.
 3. Clique sur le micro, attends la connexion et parle. Tu peux interrompre une réponse en reprenant la parole. Pendant l’appel, clique sur **Transcription en direct** entre le bouton de coupure du micro et la roue dentée. Le texte s’ouvre au-dessus du bouton, pas dans la discussion.
 4. Pour une tâche, vérifie le résultat dans la discussion de départ. Si la demande est reformulée, clique sur **Vérifier la demande**, relis tes mots et choisis **Envoyer à la discussion** ou **Annuler**. Le bouton expire après 30 secondes ou dès que tu reprends la parole. **Raccrocher** annule aussi une connexion en cours.
@@ -28,7 +28,7 @@ Sur deux machines, installe le backend sur le serveur. Côté Desktop, copie `de
 
 Le choix explicite, la préécoute et la reprise exigent [Codex officiel 0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0) avec `gpt-live-1.1-codex`. Dans la racine de données Hermes du serveur, place le binaire dans `tools/codex-live/0.173.0/` sous le nom `codex.exe` sur Windows ou `codex` sur Linux et macOS. Sur Unix, rends-le exécutable. Vérifie `--version` sur ce fichier. Tu peux garder ton Codex habituel. La version 0.174.0 a retiré le choix de voix par session. Une voix proposée ne garantit ni son accès ni le timbre réellement entendu.
 
-**Écouter** essaie la voix sélectionnée, même avant l’enregistrement. La préécoute utilise une phrase synthétique fixe sans ouvrir le micro. Un seul appel géré ou une seule préécoute à la fois par racine de données Hermes. Pour la [connexion de préécoute](voices.md#preview), ouvre un terminal séparé, crée `talk-desktop-private/codex-preview` sous cette racine et pointe `CODEX_HOME` vers son chemin absolu dans ce terminal uniquement. Lance `codex -c 'cli_auth_credentials_store="file"' login`, puis ferme le terminal. Ne copie pas ta connexion habituelle et ne lance pas Hermes avec ce `CODEX_HOME`.
+**Écouter** nécessite une voix explicite, pas le choix par défaut. Tu peux l’essayer avant de l’enregistrer. La préécoute utilise une phrase synthétique fixe sans ouvrir le micro. Un seul appel géré ou une seule préécoute à la fois par racine de données Hermes. Pour la [connexion de préécoute](voices.md#preview), ouvre un terminal séparé, crée `talk-desktop-private/codex-preview` sous cette racine et pointe `CODEX_HOME` vers son chemin absolu dans ce terminal uniquement. Lance `codex -c 'cli_auth_credentials_store="file"' login`, puis ferme le terminal. Ne copie pas ta connexion habituelle et ne lance pas Hermes avec ce `CODEX_HOME`.
 
 Aucun fichier de réglages n’est obligatoire. Pour personnaliser le backend, place un objet JSON UTF-8 dans `settings.json` à côté de `plugin.yaml`, sans secret. Par défaut, `{"delegation":"client"}` confie les tâches à la discussion Hermes. `server` les confie à l’agent Codex sur le serveur. `liveModel` désigne le modèle vocal demandé. `codexAgentModel` règle le modèle du fil Codex, pas celui du chat Hermes. Laisse ce champ absent si tu n’as pas besoin de le préciser. Le moteur Hermes Realtime est une option séparée, jamais un remplacement automatique. Voir les [paramètres détaillés](voices.md#local-settings).
 
@@ -39,18 +39,22 @@ Aucun fichier de réglages n’est obligatoire. Pour personnaliser le backend, p
 Le micro démarre sans historique par défaut. Dans une discussion Codex au repos, ouvre la bulle près du micro.
 
 - **Choisir les échanges** affiche les paires disponibles. Vérifie la sélection puis clique sur **Partager avec GPT-Live et appeler** pour un seul appel.
-- **Reprise automatique** affiche un point vert. Chaque clic sur le micro dans cette discussion et cette fenêtre envoie à OpenAI jusqu’à trois échanges récents sous forme de texte, parfois abrégé, sans nouvel aperçu. Désactive l’option pour vider la mémoire vocale temporaire.
+- **Reprise automatique** affiche un point vert. Chaque clic sur le micro dans cette discussion et cette fenêtre envoie à OpenAI jusqu’à trois échanges récents sous forme de texte, parfois abrégé, sans nouvel aperçu. Désactiver l’option vide le cache de reprise de cette discussion, pas la transcription en direct.
 - **Appel sans historique** lance immédiatement un appel sans partager les échanges précédents. Inutile de recliquer sur le micro.
 
 La reprise exige la délégation côté client et une passerelle capable de vérifier la discussion et de lire `session.transcript`. Les extraits ne donnent aucune autorisation d’agir. Le filtre ne détecte pas tous les secrets.
 
 ## Confidentialité
 
-Le plugin n’écoute pas en arrière-plan et ne détecte pas de mot-clé. Même sans historique, OpenAI reçoit l’audio et les consignes de session. Le contexte peut inclure la fiche de l’agent et, sans sélection explicite, des informations sur l’utilisateur, des souvenirs et le contexte de travail fournis par Hermes. La transcription indique ce que le plugin a transmis, pas ce que le modèle a retenu.
+Le plugin n’écoute pas en arrière-plan et ne détecte pas de mot-clé. Même sans historique, OpenAI reçoit l’audio et les consignes de session. Le contexte peut inclure la fiche de l’agent et, sans sélection explicite, des informations sur l’utilisateur, des souvenirs et le contexte de travail fournis par Hermes. La transcription peut signaler l’envoi de la fiche. Elle ne détaille pas tout le contexte transmis et ne confirme pas ce que le modèle a retenu.
 
-La reprise automatique peut garder en mémoire le texte des échanges vocaux terminés sans délégation pendant 15 minutes au plus. Une tâche peut transmettre ta demande et du contexte oral au modèle et aux outils de la discussion. Le plugin renvoie la réponse destinée à la lecture à GPT-Live. Les demandes locales en attente expirent après dix minutes. Raccrocher les écarte, mais n’annule pas le travail déjà accepté par Hermes. Vider la mémoire temporaire n’efface ni la discussion ni les données traitées par les fournisseurs.
+Seul le cache de reprise automatique limite à 15 minutes la conservation du texte des échanges vocaux terminés sans délégation. La transcription en direct est distincte. Après avoir raccroché, elle peut rester en mémoire dans Desktop jusqu’au démarrage du prochain appel ou au déchargement du plugin. Vider le cache n’efface ni la discussion ni les données traitées par les fournisseurs.
+
+Une tâche peut transmettre ta demande et du contexte oral au modèle et aux outils de la discussion. Le plugin renvoie la réponse destinée à la lecture à GPT-Live. Les demandes locales en attente expirent après dix minutes. Raccrocher les écarte, mais n’annule pas le travail déjà accepté par Hermes.
 
 Desktop garde les choix locaux, dont les périphériques et la langue. Le backend conserve les préférences vocales et le relevé d’usage sous `talk-desktop-private`. Ce relevé contient des identifiants et des durées, pas l’audio ni la transcription. **Actualiser l’utilisation** affiche une estimation par profil pour les appels connectés plus de quatre secondes. Si la durée audio manque ou vaut zéro, le compteur utilise la durée de connexion. Il repart à zéro en 0.3.1. Le quota du fournisseur Hermes peut concerner un autre compte que le CLI Codex.
+
+Sous Windows, des écritures simultanées peuvent parfois empêcher l’enregistrement d’un relevé. Si Desktop signale un échec, actualise le compteur après l’appel. Le total local peut être sous-estimé. L’actualisation relit les relevés enregistrés sans recréer un relevé manquant.
 
 ## Mettre à jour ou désinstaller
 

@@ -8,4 +8,4 @@ An older shipped `language_directive.txt`, a blank file or a missing file select
 
 Even without chat history, the plugin can send the selected profile's persona and instructions to OpenAI. The host can also supply caller information, memories and working context when no profile is explicitly selected. Section filters and length limits apply. Project instructions are not the voice profile.
 
-On managed client calls with Codex `0.173.0` and `gpt-live-1.1-codex`, the backend also sends a short developer message when the filtered persona is available. It uses the resolved name, not free-form profile text or chat history. Approved excerpts are separate. The live transcript shows what the plugin submitted, not which instructions the model followed.
+On managed client calls with Codex `0.173.0` and `gpt-live-1.1-codex`, the backend also sends a short developer message when the filtered persona is available. It uses the resolved name, not free-form profile text or chat history. Approved excerpts are separate. The live transcript can indicate whether the plugin sent the persona. It does not list every piece of context sent or confirm which instructions the model followed.

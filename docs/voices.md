@@ -12,7 +12,7 @@ If Codex rejects an expired or revoked login, sign in again on the backend machi
 
 ## Save a voice
 
-In **Configure GPT Live Voice**, choose the agent and a Codex voice, then click **Save**. Preferences belong to the authenticated Hermes profile, not to the shared ChatGPT account. Gateways using the same Hermes data root and profile share that preference; different roots stay separate. If another window saved a choice first, reload the current choice before trying again. An explicit import may be offered for one older unassigned Codex choice. It does not apply the old setting to all profiles.
+In **Configure GPT Live Voice**, keep **ChatGPT default** on a new profile without saving, or select a different compatible voice and click **Save**. The button stays disabled for an unchanged selection. Preferences belong to the authenticated Hermes profile, not to the shared ChatGPT account. Gateways using the same Hermes data root and profile share that preference; different roots stay separate. If another window saved a choice first, reload the current choice before trying again. An explicit import may be offered for one older unassigned Codex choice. It does not apply the old setting to all profiles.
 
 Arrullo appears under **Español (México)** with Tinta when Codex lists it. This label describes regional emphasis, not which languages a voice can speak.
 
@@ -41,3 +41,5 @@ In the default Codex mode, follow-up tasks queue in order for the chat attached 
 **Interface language** follows Desktop by default or uses the override you select. It changes labels and status messages, not the selected voice or model-facing language. [Model context language](model-context-language.md) explains how the plugin uses the browser locale for call instructions.
 
 Select **Refresh usage** to see a local estimate for the selected profile. The plugin records calls connected for more than four seconds. It uses the reported audio duration, falling back to connected time for each call with missing or zero audio telemetry. It does not need Codex account metadata for this estimate. Older shared JSON counts remain separate for rollback. The Codex plan panel reads the Hermes provider account's usage; it can refer to a different account from the Codex CLI sign-in and is not a voice-only meter.
+
+On Windows, simultaneous writes can occasionally fail to save a usage report. If Desktop reports a save failure, refresh the meter after the call. A missing entry can make the local total too low. Refreshing reads saved reports. It does not recreate a missing one.
