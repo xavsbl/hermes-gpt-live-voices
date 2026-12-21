@@ -2,7 +2,7 @@
 
 Talk to your Hermes agent, interrupt a spoken reply and follow the live transcript. Ask the agent to do something, and the request can go to the chat where you started the call. That chat keeps its own model, tools and permissions.
 
-[**Download 0.3.1**](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1) · [Guide en français](docs/fr.md) · [Voice setup](docs/voices.md) · [Update or remove](docs/update-and-rollback.md) · [Source and tests](docs/build.md)
+[**Download 0.3.1a**](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1) · [Guide en français](docs/fr.md) · [Voice setup](docs/voices.md) · [Update or remove](docs/update-and-rollback.md) · [Source and tests](docs/build.md)
 
 This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-voices) uses the official Hermes Desktop app without modifying it. The default engine requests GPT-Live 1.1 through Codex with a ChatGPT subscription. It needs no paid OpenAI API key. Calls and previews can use your quota.
 
@@ -17,7 +17,7 @@ This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-vo
 
 ## Install
 
-1. Download `talk-desktop-v0.3.1+live.1.1.zip` from the [release](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1), not **Source code**. Compare its [SHA-256](docs/build.md#verify-a-download) with the release notes before extracting it. Hermes and Codex are not bundled.
+1. Download `talk-desktop-v0.3.1a+live.1.1.zip` from the [release](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1), not **Source code**. Compare its [SHA-256](docs/build.md#verify-a-download) with the release notes before extracting it. Hermes and Codex are not bundled.
 2. In the serving profile's Hermes home, extract into a new `plugins/talk-desktop` directory. Check for `plugins/talk-desktop/plugin.yaml` with no extra wrapper folder. If the directory exists, stop and [check the existing installation](docs/update-and-rollback.md). Synero's original plugin uses the same ID. Do not mix the two.
 3. Run these commands in the serving profile. Continue only if the check passes.
 
@@ -37,6 +37,16 @@ On separate machines, install the backend as above. Put `desktop/plugin.js` from
 2. Leave **Work in the chat** on to delegate tasks to that chat, or turn it off for conversation only in client mode. This switch does not enable history sharing.
 3. Click the mic and wait for the connection. Ask a question. You can interrupt a reply by speaking. Once connected, click **Live transcript** between mute and the gear. It opens above the button, not in the chat history.
 4. Try a task with chat work enabled. Check the original chat for the result. If the proposed wording differs, use **Review request** and **Send to chat** to approve your original words. The review expires after 30 seconds or when you speak again. **Hang up** also cancels a connection in progress.
+
+## During a call
+
+With GPT-Live, speak over the reply to interrupt it. A muted mic cannot interrupt. This stops the spoken reply, not work already sent to Hermes. In client mode, queued GPT-Live requests go to the opening chat in order, even after you switch chats. They expire after ten minutes. Hanging up discards requests still waiting.
+
+If playback is blocked, click **Enable audio** beside the call controls. This retries playback without redialing. If Desktop cannot select your output, reconnect it or choose another output before calling again. The plugin does not retry on the default speaker.
+
+Open **?** beside **Agent** if an agent is missing. Check that the gateway serves the profile with `talk-desktop` enabled. If Codex reports a revoked login, sign in again on the machine running Codex. A ChatGPT 404 on Live Voice is a reason to check account access, not proof that you need another plan.
+
+The optional Hermes Realtime engine remembers your voice selection on this Desktop for each connection and profile. Selecting a voice saves it immediately and leaves the Codex preference alone.
 
 ## Continue a chat by voice
 
