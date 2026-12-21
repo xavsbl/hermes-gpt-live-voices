@@ -1,4 +1,4 @@
-// talk-desktop — Live Voice v21. Motor por defecto: GPT-Live (Codex con suscripción) con
+// talk-desktop — GPT Live Voice v21. Motor por defecto: GPT-Live (Codex con suscripción) con
 // fallback/alternativa Hermes (gpt-realtime-2.1). Sin ventana flotante: botón + popover del botón.
 // v21: follow-window del bot, delegación endurecida, test de micrófono, transcripción en burbujas iMessage.
 // Config: gear junto al mic → Popover NATIVO del desktop (portal propio, sin clipping) con Selects nativos.
@@ -59,7 +59,7 @@ const voiceGroupsFor = (engine, items = [], locale = LANGUAGE) => {
     if (!groups.has(language)) groups.set(language, [])
     groups.get(language).push({ id, label: language ? voiceOptionLabel(id) : id, sessionSelectable: item.sessionSelectable })
   }
-  const activeLanguage = ({ de: 'Deutsch', es: 'Español (México)', en: 'English' })[LANGUAGE]
+  const activeLanguage = ({ de: 'Deutsch', es: 'Español (México)', fr: 'Français', en: 'English' })[LANGUAGE]
   const labels = [...groups.keys()].sort((a, b) => {
     if (a === activeLanguage) return -1
     if (b === activeLanguage) return 1
@@ -100,9 +100,9 @@ const UI_LOCALES = {
     "audio.unavailable": "Das Mikrofon konnte nicht geöffnet werden.",
     "audio.waiting": "Warte auf Mikrofonzugriff …",
     "call.agentUnavailable": "Der gewählte Agent unterstützt keine Sprachanrufe.",
-    "call.backendMissing": "Das Live-Voice-Backend fehlt. Aktiviere talk-desktop in Hermes und starte das Gateway neu.",
+    "call.backendMissing": "Das GPT Live Voice-Backend fehlt. Aktiviere talk-desktop in Hermes und starte das Gateway neu.",
     "call.closed": "Anruf beendet",
-    "call.configure": "Live Voice konfigurieren",
+    "call.configure": "GPT Live Voice konfigurieren",
     "call.connected": "Verbunden",
     "call.connecting": "Verbindung wird hergestellt …",
     "call.conversation": "Gespräch",
@@ -128,13 +128,15 @@ const UI_LOCALES = {
     "call.noTranscript": "Das Transkript erscheint, sobald jemand spricht.",
     "call.noVoiceAck": "Das Gateway hat die angeforderte Stimmen-ID nicht bestätigt.",
     "call.open": "Ein Sprachanruf läuft bereits.",
+    "call.personaAbsent": "Kein Agentenprofil an Codex gesendet. Name: {name}",
+    "call.personaSent": "Agentenprofil an Codex gesendet: {name}",
     "call.quota": "ChatGPT-Sprachlimit erreicht. Der Sprachdienst wurde nicht gewechselt.",
     "call.reportedModel": "Vom Dienst gemeldetes Modell: {model}",
     "call.requestedModel": "Angefordertes Modell: {model}",
     "call.requestedVoice": "Angeforderte Stimmen-ID: {voice}",
     "call.showAll": "Alles anzeigen ▾",
     "call.speaking": "Spricht",
-    "call.start": "Live Voice starten",
+    "call.start": "GPT Live Voice starten",
     "call.transcript": "Live-Transkript",
     "call.unmute": "Mikrofon einschalten",
     "call.you": "Du",
@@ -158,24 +160,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "Diese Laufzeit unterstützt die Stimmensuche nicht.",
     "catalog.voiceUnknown": "{voice} · Unterstützung für einzelne Anrufe unbekannt",
     "catalog.voiceUnsupported": "{voice} · für einzelne Anrufe nicht auswählbar",
+    "continuity.auto": "Diesen Chat automatisch fortsetzen",
+    "continuity.autoHelp": "Jeder Mikrofonklick sendet bis zu drei letzte Text- oder Sprachwechsel an OpenAI, ggf. gekürzt. Sprachtext bleibt 15 Min. im Speicher. Zum Löschen ausschalten. Nur in diesem Fenster.",
+    "continuity.autoNotice": "Bei aktivierter Option sendet jeder Mikrofonklick bis zu 3 letzte Wortwechsel an OpenAI.",
+    "continuity.choose": "Nachrichten auswählen",
+    "continuity.empty": "Ohne Kontext",
+    "continuity.filtered": "Kein passender Auszug",
+    "continuity.independent": "Unabhängiger Anruf",
+    "continuity.loading": "Letzte Nachrichten werden geladen…",
+    "continuity.omitted": "Einige Nachrichten wurden wegen ihres Inhalts oder ihrer Länge weggelassen.",
+    "continuity.open": "Diesen Chat per Sprache fortsetzen",
+    "continuity.readFailed": "Verlauf nicht verfügbar",
+    "continuity.review": "Nur markierte Wortwechsel gehen für diesen Anruf an OpenAI.",
+    "continuity.sent": "Auszüge gesendet",
+    "continuity.share": "Mit GPT-Live teilen und anrufen",
+    "continuity.unavailable": "Chat nicht bestätigt. Warte auf die Antwort oder starte einen unabhängigen Anruf.",
+    "handoff.answered": "Antwort erhalten",
     "handoff.codeOmitted": "(Codeblock ausgelassen)",
     "handoff.disabled": "Aufgaben sind deaktiviert. Aktiviere „Im Chat arbeiten“.",
+    "handoff.duplicate": "Duplikat ignoriert. Keine neue Aufgabe.",
+    "handoff.emptyRequest": "Leere oder ungültige Anfrage. Nichts gesendet.",
+    "handoff.ended": "Bearbeitung beendet. Prüfe den Chat.",
+    "handoff.expired": "Sprachanfrage abgelaufen. Nichts gesendet.",
     "handoff.failed": "Die Aufgabe konnte im Chat nicht abgeschlossen werden.",
+    "handoff.incomplete": "Transkript unvollständig oder unbrauchbar. Nichts gesendet.",
+    "handoff.interrupted": "Antwort unterbrochen oder unvollständig",
+    "handoff.localQueue": "Anfrage vorgemerkt, noch nicht gesendet.",
     "handoff.noChat": "Öffne den Chat des Agenten und starte den Anruf neu, um Aufgaben zu delegieren.",
+    "handoff.noFinal": "Endgültiges Transkript fehlt. Nichts gesendet.",
     "handoff.noText": "Der Agent hat ohne sichtbare Antwort abgeschlossen.",
+    "handoff.none": "Kein Auftrag für diesen Anruf bestätigt.",
+    "handoff.notConfirmed": "Anfrage nicht bestätigt. Nichts gesendet.",
+    "handoff.queueCount": "Wartend: {count}",
     "handoff.queued": "In Warteschlange: {request}",
+    "handoff.received": "Hermes hat die Anfrage erhalten",
     "handoff.request": "Auftrag: {request}",
     "handoff.result": "Ergebnis: {result}",
     "handoff.resuming": "Aufgabe wird fortgesetzt: {request}",
+    "handoff.review": "Anfrage prüfen",
+    "handoff.rewritten": "Die Anfrage wurde umformuliert. Prüfe vor dem Senden deinen Wortlaut.",
+    "handoff.send": "An Chat senden",
     "handoff.sendFailed": "Die Anfrage konnte nicht an den Chat gesendet werden.",
-    "handoff.server": "Der Server-Agent bearbeitet die Aufgabe.",
+    "handoff.sending": "Wird gesendet…",
+    "handoff.server": "Übergabe an Server angefordert",
     "handoff.smallTalk": "Keine Aufgabe. Die Stimme antwortet direkt.",
     "handoff.stale": "Die Aufgabe in der Warteschlange ist abgelaufen und wurde nicht ausgeführt.",
     "handoff.streaming": "Die Antwort des Agenten wird an die Stimme übertragen.",
     "handoff.toolFailed": "Das Tool {tool} ist fehlgeschlagen.",
+    "handoff.toolStarted": "Tool gestartet",
+    "handoff.unconfirmed": "Versand unbestätigt. Prüfe den Chat vor einem neuen Versuch.",
+    "handoff.unknown": "Ergebnis unbestätigt. Prüfe den Chat.",
+    "handoff.unlinked": "Sprach-ID fehlt. Nichts gesendet.",
     "handoff.unverified": "Die Anfrage wurde gesendet, das Ergebnis konnte nicht bestätigt werden.",
-    "handoff.working": "Aufgabe wird im Chat bearbeitet …",
+    "handoff.waiting": "Bei Hermes vorgemerkt",
+    "handoff.working": "Bearbeitung gestartet",
     "help.about": "Infos zu: {topic}",
+    "opening.ack": "Bestätigung",
+    "opening.codex": "Codex",
+    "opening.failed": "Fehler: {step}",
+    "opening.history": "Chatverlauf",
+    "opening.preferences": "Spracheinstellungen",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Sprachsitzung",
+    "opening.timeout": "Zeitüberschreitung: {step}",
     "preferences.busy": "Auf diesem Gateway läuft bereits ein Codex-Live-Anruf.",
     "preferences.cancel": "Abbrechen",
     "preferences.confirmImport": "Import bestätigen",
@@ -217,7 +264,7 @@ const UI_LOCALES = {
     "session.copyLink": "Link kopieren",
     "session.enterCode": "2. Code eingeben",
     "session.failed": "Anmeldung fehlgeschlagen.",
-    "session.help": "Live Voice verwendet ChatGPT über Codex OAuth. Melde dich über den angezeigten Link mit dem Gerätecode an. Zum Abmelden nutze die Anbietereinstellungen in Hermes Desktop oder führe {command} aus.",
+    "session.help": "GPT Live Voice verwendet ChatGPT über Codex OAuth. Melde dich über den angezeigten Link mit dem Gerätecode an. Zum Abmelden nutze die Anbietereinstellungen in Hermes Desktop oder führe {command} aus.",
     "session.info": "Infos zur Anmeldung",
     "session.none": "Nicht angemeldet",
     "session.openLink": "1. Link öffnen",
@@ -242,18 +289,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "Der angeheftete Agent wird nicht für Sprachanrufe angeboten.",
     "settings.uiLocale": "Anzeigesprache",
     "settings.uiLocaleAuto": "Wie in Desktop",
-    "settings.uiLocaleHelp": "Gilt für übersetzte Live-Voice-Bedienelemente und Wiedergabemeldungen. Gesprochene Sprache und Stimme bleiben unverändert.",
+    "settings.uiLocaleHelp": "Gilt für übersetzte GPT Live Voice-Bedienelemente und Wiedergabemeldungen. Gesprochene Sprache und Stimme bleiben unverändert.",
     "settings.unverifiedAgent": "Der Agent des aktiven Fensters konnte nicht bestätigt werden.",
     "settings.voice": "Stimme",
     "settings.workHelp": "Aufgaben verwenden die Werkzeuge und das Modell des geöffneten Chats. Die Stimme führt selbst keine Aufgaben aus.",
     "settings.workInChat": "Im Chat arbeiten",
     "usage.day": "24 Std.: {minutes} Min.",
-    "usage.measured": "Die Nutzung wird am Ende jedes Anrufs erfasst.",
+    "usage.measured": "Lokale Schätzung bei Gesprächsende: gemeldete Audiodauer oder, wenn sie fehlt oder null ist, Verbindungsdauer. Kein Anbieterkontingent.",
     "usage.nearLimit": "Limit fast erreicht",
     "usage.refresh": "Nutzung aktualisieren",
     "usage.reset": "Zurücksetzung: {time}",
-    "usage.rolling": "Live Voice (letzte 5 Stunden)",
+    "usage.rolling": "GPT Live Voice (letzte 5 Stunden)",
+    "usage.saveFailed": "Die lokale Speicherung der Sprachnutzung konnte nicht bestätigt werden.",
     "usage.title": "Nutzung",
+    "usage.unavailable": "Lokale Sprachnutzung nicht verfügbar.",
     "usage.used": "Verbraucht: {percent}",
     "usage.week": "7 Tage: {minutes} Min. · Anrufe: {calls}",
     "usage.weekly": "Wöchentlich"
@@ -275,9 +324,9 @@ const UI_LOCALES = {
     "audio.unavailable": "Could not open the microphone.",
     "audio.waiting": "Waiting for microphone access…",
     "call.agentUnavailable": "The selected agent is not eligible for voice.",
-    "call.backendMissing": "The Live Voice backend is missing. Enable talk-desktop in Hermes and restart the gateway.",
+    "call.backendMissing": "The GPT Live Voice backend is missing. Enable talk-desktop in Hermes and restart the gateway.",
     "call.closed": "Call ended",
-    "call.configure": "Configure Live Voice",
+    "call.configure": "Configure GPT Live Voice",
     "call.connected": "Connected",
     "call.connecting": "Connecting…",
     "call.conversation": "Conversation",
@@ -303,13 +352,15 @@ const UI_LOCALES = {
     "call.noTranscript": "The transcript appears when someone speaks.",
     "call.noVoiceAck": "The gateway did not confirm the requested voice ID.",
     "call.open": "A voice call is already open.",
+    "call.personaAbsent": "No agent profile sent to Codex. Name: {name}",
+    "call.personaSent": "Agent profile sent to Codex: {name}",
     "call.quota": "ChatGPT voice limit reached. No engine was switched.",
     "call.reportedModel": "Model reported by the service: {model}",
     "call.requestedModel": "Requested model: {model}",
     "call.requestedVoice": "Requested voice ID: {voice}",
     "call.showAll": "Show all ▾",
     "call.speaking": "Speaking",
-    "call.start": "Start Live Voice",
+    "call.start": "Start GPT Live Voice",
     "call.transcript": "Live transcript",
     "call.unmute": "Unmute microphone",
     "call.you": "You",
@@ -333,24 +384,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "Voice discovery method is not supported.",
     "catalog.voiceUnknown": "{voice} · session support unknown",
     "catalog.voiceUnsupported": "{voice} · not selectable for a session",
+    "continuity.auto": "Auto-resume this chat",
+    "continuity.autoHelp": "Each mic click sends up to three recent text and voice exchanges to OpenAI, possibly shortened. Voice text stays in memory for 15 minutes. Disable to clear. This window only.",
+    "continuity.autoNotice": "When enabled, each mic click sends up to 3 recent exchanges to OpenAI.",
+    "continuity.choose": "Choose exchanges",
+    "continuity.empty": "No context",
+    "continuity.filtered": "No suitable excerpt",
+    "continuity.independent": "Independent call",
+    "continuity.loading": "Reading recent messages…",
+    "continuity.omitted": "Some messages were omitted because of their content or size.",
+    "continuity.open": "Continue this chat by voice",
+    "continuity.readFailed": "History unavailable",
+    "continuity.review": "Only checked exchanges go to OpenAI for this call.",
+    "continuity.sent": "Excerpts sent",
+    "continuity.share": "Share with GPT-Live and call",
+    "continuity.unavailable": "Chat not verified. Wait for the reply or choose Independent call.",
+    "handoff.answered": "Reply received",
     "handoff.codeOmitted": "(code block omitted)",
     "handoff.disabled": "Tasks are off. Enable “Work in the chat”.",
+    "handoff.duplicate": "Duplicate ignored. No new task.",
+    "handoff.emptyRequest": "Empty or invalid request. Nothing sent.",
+    "handoff.ended": "Turn ended. Check the chat.",
+    "handoff.expired": "Spoken request expired. Nothing sent.",
     "handoff.failed": "The task could not be completed in the chat.",
+    "handoff.incomplete": "Incomplete or unusable transcript. Nothing sent.",
+    "handoff.interrupted": "Interrupted or incomplete reply",
+    "handoff.localQueue": "Request queued, not sent yet.",
     "handoff.noChat": "Open the agent’s chat and restart the call to delegate tasks.",
+    "handoff.noFinal": "Final transcript not received. Nothing sent.",
     "handoff.noText": "The agent finished without a visible response.",
+    "handoff.none": "No task confirmed for this call.",
+    "handoff.notConfirmed": "Request not confirmed. Nothing sent.",
+    "handoff.queueCount": "Waiting: {count}",
     "handoff.queued": "Queued: {request}",
+    "handoff.received": "Request received by Hermes",
     "handoff.request": "Delegation: {request}",
     "handoff.result": "Result: {result}",
     "handoff.resuming": "Resuming queued task: {request}",
+    "handoff.review": "Review request",
+    "handoff.rewritten": "The wording changed. Review your words before sending.",
+    "handoff.send": "Send to chat",
     "handoff.sendFailed": "Could not send the request to the chat.",
-    "handoff.server": "The server agent is working on the task.",
+    "handoff.sending": "Sending…",
+    "handoff.server": "Server handoff requested",
     "handoff.smallTalk": "No task to run. The voice will reply.",
     "handoff.stale": "The queued task expired and was not run.",
     "handoff.streaming": "The agent’s response is being sent to the voice.",
     "handoff.toolFailed": "The tool {tool} failed.",
+    "handoff.toolStarted": "Tool started",
+    "handoff.unconfirmed": "Send not confirmed. Check the chat before trying again.",
+    "handoff.unknown": "Result unconfirmed. Check the chat.",
+    "handoff.unlinked": "No matching speech ID. Nothing sent.",
     "handoff.unverified": "The request was sent, but the result could not be verified.",
-    "handoff.working": "Working in the chat…",
+    "handoff.waiting": "Queued in Hermes",
+    "handoff.working": "Processing started",
     "help.about": "About {topic}",
+    "opening.ack": "Confirmation",
+    "opening.codex": "Codex",
+    "opening.failed": "Failed: {step}",
+    "opening.history": "Chat history",
+    "opening.preferences": "Voice settings",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Voice session",
+    "opening.timeout": "Timed out: {step}",
     "preferences.busy": "This gateway already has an active Codex Live call.",
     "preferences.cancel": "Cancel",
     "preferences.confirmImport": "Confirm import",
@@ -392,7 +488,7 @@ const UI_LOCALES = {
     "session.copyLink": "Copy link",
     "session.enterCode": "2. Enter the code",
     "session.failed": "Sign-in failed.",
-    "session.help": "Live Voice uses ChatGPT via Codex OAuth. Sign in with the link and device code shown here. To sign out, use Hermes Desktop’s Providers settings or run {command}.",
+    "session.help": "GPT Live Voice uses ChatGPT via Codex OAuth. Sign in with the link and device code shown here. To sign out, use Hermes Desktop’s Providers settings or run {command}.",
     "session.info": "About sign-in",
     "session.none": "Not signed in",
     "session.openLink": "1. Open the link",
@@ -417,18 +513,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "The pinned agent is not listed for voice calls.",
     "settings.uiLocale": "Interface language",
     "settings.uiLocaleAuto": "Follow Desktop",
-    "settings.uiLocaleHelp": "Applies to translated Live Voice controls and playback messages. Does not change the spoken language or voice.",
+    "settings.uiLocaleHelp": "Applies to translated GPT Live Voice controls and playback messages. Does not change the spoken language or voice.",
     "settings.unverifiedAgent": "Could not verify the current window’s agent.",
     "settings.voice": "Voice",
     "settings.workHelp": "Tasks use the open chat’s tools and model. The voice does not run tasks itself.",
     "settings.workInChat": "Work in the chat",
     "usage.day": "24 hours: {minutes} min",
-    "usage.measured": "Usage recorded when each call ends.",
+    "usage.measured": "Local estimate at hang-up: reported audio time or, if missing or zero, connected time. Not a provider quota.",
     "usage.nearLimit": "Near the limit",
     "usage.refresh": "Refresh usage",
     "usage.reset": "Resets: {time}",
-    "usage.rolling": "Live Voice (last 5 hours)",
+    "usage.rolling": "GPT Live Voice (last 5 hours)",
+    "usage.saveFailed": "Could not confirm local voice usage was saved.",
     "usage.title": "Usage",
+    "usage.unavailable": "Local voice usage unavailable.",
     "usage.used": "Used: {percent}",
     "usage.week": "7 days: {minutes} min · Calls: {calls}",
     "usage.weekly": "Weekly"
@@ -450,9 +548,9 @@ const UI_LOCALES = {
     "audio.unavailable": "No se pudo abrir el micrófono.",
     "audio.waiting": "Esperando permiso para usar el micrófono…",
     "call.agentUnavailable": "El agente seleccionado no está disponible para llamadas.",
-    "call.backendMissing": "Falta el backend de Live Voice. Activa talk-desktop en Hermes y reinicia la pasarela.",
+    "call.backendMissing": "Falta el backend de GPT Live Voice. Activa talk-desktop en Hermes y reinicia la pasarela.",
     "call.closed": "Llamada finalizada",
-    "call.configure": "Configurar Live Voice",
+    "call.configure": "Configurar GPT Live Voice",
     "call.connected": "Conectado",
     "call.connecting": "Conectando…",
     "call.conversation": "Conversación",
@@ -478,13 +576,15 @@ const UI_LOCALES = {
     "call.noTranscript": "La transcripción aparece cuando alguien habla.",
     "call.noVoiceAck": "La pasarela no confirmó el ID de voz solicitado.",
     "call.open": "Ya hay una llamada de voz en curso.",
+    "call.personaAbsent": "No se envió el perfil del agente a Codex. Nombre: {name}",
+    "call.personaSent": "Perfil del agente enviado a Codex: {name}",
     "call.quota": "Se alcanzó el límite de voz de ChatGPT. No se cambió de motor.",
     "call.reportedModel": "Modelo indicado por el servicio: {model}",
     "call.requestedModel": "Modelo solicitado: {model}",
     "call.requestedVoice": "ID de voz solicitado: {voice}",
     "call.showAll": "Mostrar todo ▾",
     "call.speaking": "Hablando",
-    "call.start": "Iniciar Live Voice",
+    "call.start": "Iniciar GPT Live Voice",
     "call.transcript": "Transcripción en directo",
     "call.unmute": "Activar micrófono",
     "call.you": "Tú",
@@ -508,24 +608,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "No se admite la consulta de voces.",
     "catalog.voiceUnknown": "{voice} · se desconoce la compatibilidad por llamada",
     "catalog.voiceUnsupported": "{voice} · no se puede seleccionar por llamada",
+    "continuity.auto": "Retomar este chat automáticamente",
+    "continuity.autoHelp": "Cada clic en el micrófono envía a OpenAI hasta tres intercambios recientes de texto o voz, a veces abreviados. El texto de voz se guarda en memoria 15 min. Desactiva para borrarlo. Solo en esta ventana.",
+    "continuity.autoNotice": "Si se activa, cada clic en el micrófono envía a OpenAI hasta 3 intercambios recientes.",
+    "continuity.choose": "Elegir intercambios",
+    "continuity.empty": "Sin contexto",
+    "continuity.filtered": "Sin extractos válidos",
+    "continuity.independent": "Llamada independiente",
+    "continuity.loading": "Leyendo los últimos mensajes…",
+    "continuity.omitted": "Se omitieron mensajes por su contenido o tamaño.",
+    "continuity.open": "Continuar este chat por voz",
+    "continuity.readFailed": "Historial no disponible",
+    "continuity.review": "Solo se enviarán a OpenAI los intercambios marcados para esta llamada.",
+    "continuity.sent": "Extractos enviados",
+    "continuity.share": "Compartir con GPT-Live y llamar",
+    "continuity.unavailable": "Chat sin verificar. Espera la respuesta o inicia una llamada independiente.",
+    "handoff.answered": "Respuesta recibida",
     "handoff.codeOmitted": "(bloque de código omitido)",
     "handoff.disabled": "Las tareas están desactivadas. Activa «Trabajar en el chat».",
+    "handoff.duplicate": "Duplicado ignorado. No hay otra tarea.",
+    "handoff.emptyRequest": "Solicitud vacía o inválida. No se envió nada.",
+    "handoff.ended": "Turno finalizado. Revisa el chat.",
+    "handoff.expired": "La solicitud de voz caducó. No se envió nada.",
     "handoff.failed": "No se pudo completar la tarea en el chat.",
+    "handoff.incomplete": "Transcripción incompleta o no válida. No se envió nada.",
+    "handoff.interrupted": "Respuesta interrumpida o incompleta",
+    "handoff.localQueue": "Solicitud en cola, aún no enviada.",
     "handoff.noChat": "Abre el chat del agente y reinicia la llamada para delegar tareas.",
+    "handoff.noFinal": "No llegó la transcripción final. No se envió nada.",
     "handoff.noText": "El agente terminó sin respuesta visible.",
+    "handoff.none": "No hay tareas confirmadas para esta llamada.",
+    "handoff.notConfirmed": "Solicitud sin confirmar. No se envió nada.",
+    "handoff.queueCount": "En espera: {count}",
     "handoff.queued": "En espera: {request}",
+    "handoff.received": "Hermes recibió la solicitud",
     "handoff.request": "Delegación: {request}",
     "handoff.result": "Resultado: {result}",
     "handoff.resuming": "Se retoma la tarea en espera: {request}",
+    "handoff.review": "Revisar solicitud",
+    "handoff.rewritten": "Se reformuló la solicitud. Revisa tus palabras antes de enviarlas.",
+    "handoff.send": "Enviar al chat",
     "handoff.sendFailed": "No se pudo enviar la solicitud al chat.",
-    "handoff.server": "El agente del servidor está resolviendo la tarea.",
+    "handoff.sending": "Enviando…",
+    "handoff.server": "Se solicitó la delegación al servidor",
     "handoff.smallTalk": "No hay tarea. La voz responderá directamente.",
     "handoff.stale": "La tarea en espera venció y no se ejecutó.",
     "handoff.streaming": "La respuesta del agente se está enviando a la voz.",
     "handoff.toolFailed": "La herramienta {tool} falló.",
+    "handoff.toolStarted": "Herramienta iniciada",
+    "handoff.unconfirmed": "Envío sin confirmar. Revisa el chat antes de volver a intentarlo.",
+    "handoff.unknown": "Resultado sin confirmar. Revisa el chat.",
+    "handoff.unlinked": "Falta el identificador de voz. No se envió nada.",
     "handoff.unverified": "Se envió la solicitud, pero no se pudo verificar el resultado.",
-    "handoff.working": "Trabajando en el chat…",
+    "handoff.waiting": "En cola en Hermes",
+    "handoff.working": "Procesamiento iniciado",
     "help.about": "Información sobre: {topic}",
+    "opening.ack": "Confirmación",
+    "opening.codex": "Codex",
+    "opening.failed": "Error: {step}",
+    "opening.history": "Historial",
+    "opening.preferences": "Ajustes de voz",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Sesión de voz",
+    "opening.timeout": "Tiempo agotado: {step}",
     "preferences.busy": "Ya hay una llamada Codex Live activa en esta puerta de enlace.",
     "preferences.cancel": "Cancelar",
     "preferences.confirmImport": "Confirmar importación",
@@ -567,7 +712,7 @@ const UI_LOCALES = {
     "session.copyLink": "Copiar enlace",
     "session.enterCode": "2. Introduce el código",
     "session.failed": "No se pudo iniciar sesión.",
-    "session.help": "Live Voice usa ChatGPT mediante Codex OAuth. Inicia sesión con el enlace y el código de dispositivo que aparecen aquí. Para cerrar sesión, usa la configuración de proveedores de Hermes Desktop o ejecuta {command}.",
+    "session.help": "GPT Live Voice usa ChatGPT mediante Codex OAuth. Inicia sesión con el enlace y el código de dispositivo que aparecen aquí. Para cerrar sesión, usa la configuración de proveedores de Hermes Desktop o ejecuta {command}.",
     "session.info": "Acerca del inicio de sesión",
     "session.none": "Sin sesión",
     "session.openLink": "1. Abre el enlace",
@@ -592,18 +737,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "El agente fijado no figura para las llamadas de voz.",
     "settings.uiLocale": "Idioma de la interfaz",
     "settings.uiLocaleAuto": "Seguir a Desktop",
-    "settings.uiLocaleHelp": "Se aplica a los controles traducidos de Live Voice y a los mensajes de reproducción. No cambia el idioma hablado ni la voz.",
+    "settings.uiLocaleHelp": "Se aplica a los controles traducidos de GPT Live Voice y a los mensajes de reproducción. No cambia el idioma hablado ni la voz.",
     "settings.unverifiedAgent": "No se pudo verificar el agente de la ventana activa.",
     "settings.voice": "Voz",
     "settings.workHelp": "Las tareas usan las herramientas y el modelo del chat abierto. La voz no ejecuta tareas por su cuenta.",
     "settings.workInChat": "Trabajar en el chat",
     "usage.day": "24 h: {minutes} min",
-    "usage.measured": "El uso se registra al final de cada llamada.",
+    "usage.measured": "Estimación local al colgar: duración de audio indicada o, si falta o es cero, tiempo de conexión. No es la cuota del proveedor.",
     "usage.nearLimit": "Cerca del límite",
     "usage.refresh": "Actualizar uso",
     "usage.reset": "Se restablece: {time}",
-    "usage.rolling": "Live Voice (últimas 5 horas)",
+    "usage.rolling": "GPT Live Voice (últimas 5 horas)",
+    "usage.saveFailed": "No se pudo confirmar el registro local del uso de voz.",
     "usage.title": "Uso",
+    "usage.unavailable": "Uso local de voz no disponible.",
     "usage.used": "Usado: {percent}",
     "usage.week": "7 días: {minutes} min · Llamadas: {calls}",
     "usage.weekly": "Semanal"
@@ -625,9 +772,9 @@ const UI_LOCALES = {
     "audio.unavailable": "Impossible d’ouvrir le microphone.",
     "audio.waiting": "En attente de l’accès au microphone…",
     "call.agentUnavailable": "L’agent sélectionné n’est pas disponible pour les appels.",
-    "call.backendMissing": "Le backend Live Voice est absent. Active talk-desktop dans Hermes, puis redémarre la passerelle.",
+    "call.backendMissing": "Le backend GPT Live Voice est absent. Active talk-desktop dans Hermes, puis redémarre la passerelle.",
     "call.closed": "Appel terminé",
-    "call.configure": "Configurer Live Voice",
+    "call.configure": "Configurer GPT Live Voice",
     "call.connected": "Connecté",
     "call.connecting": "Connexion en cours…",
     "call.conversation": "Conversation",
@@ -653,13 +800,15 @@ const UI_LOCALES = {
     "call.noTranscript": "La transcription s’affiche dès que quelqu’un parle.",
     "call.noVoiceAck": "La passerelle n’a pas confirmé l’identifiant vocal demandé.",
     "call.open": "Un appel vocal est déjà en cours.",
+    "call.personaAbsent": "Aucune fiche envoyée à Codex. Nom demandé : {name}",
+    "call.personaSent": "Fiche de l’agent envoyée à Codex : {name}",
     "call.quota": "Limite vocale ChatGPT atteinte. Le moteur n’a pas changé.",
     "call.reportedModel": "Modèle annoncé par le service : {model}",
     "call.requestedModel": "Modèle demandé : {model}",
     "call.requestedVoice": "Identifiant vocal demandé : {voice}",
     "call.showAll": "Tout afficher ▾",
     "call.speaking": "En train de parler",
-    "call.start": "Démarrer Live Voice",
+    "call.start": "Démarrer GPT Live Voice",
     "call.transcript": "Transcription en direct",
     "call.unmute": "Réactiver le microphone",
     "call.you": "Toi",
@@ -683,24 +832,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "La découverte des voix n’est pas prise en charge.",
     "catalog.voiceUnknown": "{voice} · compatibilité par appel inconnue",
     "catalog.voiceUnsupported": "{voice} · non sélectionnable pour un appel",
+    "continuity.auto": "Reprise automatique",
+    "continuity.autoHelp": "Pour cette discussion et cette fenêtre uniquement. Les échanges écrits ou vocaux peuvent être abrégés. Le texte des échanges vocaux reste en mémoire 15 min au maximum. Désactive la reprise pour l’effacer.",
+    "continuity.autoNotice": "Avec cette option, le micro envoie jusqu’à 3 échanges récents à OpenAI à chaque appel.",
+    "continuity.choose": "Choisir les échanges",
+    "continuity.empty": "Sans contexte",
+    "continuity.filtered": "Aucun extrait utilisable",
+    "continuity.independent": "Appel sans historique",
+    "continuity.loading": "Lecture des derniers messages…",
+    "continuity.omitted": "Certains messages ont été écartés en raison de leur contenu ou de leur taille.",
+    "continuity.open": "Reprendre cette discussion à la voix",
+    "continuity.readFailed": "Historique indisponible",
+    "continuity.review": "Seuls les échanges cochés seront envoyés à OpenAI pour cet appel.",
+    "continuity.sent": "Extraits envoyés",
+    "continuity.share": "Partager avec GPT-Live et appeler",
+    "continuity.unavailable": "Discussion non vérifiée. Attends la fin de la réponse ou choisis Appel sans historique.",
+    "handoff.answered": "Réponse reçue",
     "handoff.codeOmitted": "(bloc de code omis)",
     "handoff.disabled": "Tâches désactivées. Active « Travailler dans la discussion ».",
+    "handoff.duplicate": "Doublon ignoré. Pas de nouvelle tâche.",
+    "handoff.emptyRequest": "Demande vide ou invalide. Rien envoyé.",
+    "handoff.ended": "Traitement terminé. Vérifie la discussion.",
+    "handoff.expired": "Demande vocale expirée. Rien envoyé.",
     "handoff.failed": "La tâche n’a pas pu aboutir dans la discussion.",
+    "handoff.incomplete": "Transcription incomplète ou inutilisable. Rien envoyé.",
+    "handoff.interrupted": "Réponse interrompue ou incomplète",
+    "handoff.localQueue": "Demande en attente, pas encore envoyée.",
     "handoff.noChat": "Ouvre la discussion de l’agent et relance l’appel pour lui déléguer des tâches.",
+    "handoff.noFinal": "Transcription finale non reçue. Rien envoyé.",
     "handoff.noText": "L’agent a terminé sans réponse visible.",
+    "handoff.none": "Aucune tâche confirmée pour cet appel.",
+    "handoff.notConfirmed": "Demande non confirmée. Rien envoyé.",
+    "handoff.queueCount": "En attente : {count}",
     "handoff.queued": "En attente : {request}",
+    "handoff.received": "Demande reçue par Hermes",
     "handoff.request": "Délégation : {request}",
     "handoff.result": "Résultat : {result}",
     "handoff.resuming": "Reprise de la tâche : {request}",
+    "handoff.review": "Vérifier la demande",
+    "handoff.rewritten": "La voix a reformulé ta demande. Vérifie tes mots avant l’envoi.",
+    "handoff.send": "Envoyer à la discussion",
     "handoff.sendFailed": "Impossible d’envoyer la demande dans la discussion.",
-    "handoff.server": "L’agent du serveur traite la tâche.",
+    "handoff.sending": "Envoi en cours…",
+    "handoff.server": "Délégation au serveur demandée",
     "handoff.smallTalk": "Pas de tâche à lancer. La voix répond directement.",
     "handoff.stale": "La tâche en attente a expiré sans être exécutée.",
     "handoff.streaming": "La réponse de l’agent est transmise à la voix.",
     "handoff.toolFailed": "L’outil {tool} a échoué.",
+    "handoff.toolStarted": "Outil lancé",
+    "handoff.unconfirmed": "Envoi non confirmé. Vérifie la discussion avant de recommencer.",
+    "handoff.unknown": "Résultat non confirmé. Vérifie la discussion.",
+    "handoff.unlinked": "Demande sans identifiant vocal. Rien envoyé.",
     "handoff.unverified": "Demande envoyée, mais résultat invérifiable.",
-    "handoff.working": "Tâche en cours dans la discussion…",
+    "handoff.waiting": "En attente dans Hermes",
+    "handoff.working": "Traitement démarré",
     "help.about": "À propos de : {topic}",
+    "opening.ack": "Confirmation",
+    "opening.codex": "Codex",
+    "opening.failed": "Échec : {step}",
+    "opening.history": "Historique",
+    "opening.preferences": "Réglages vocaux",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Session vocale",
+    "opening.timeout": "Délai dépassé : {step}",
     "preferences.busy": "Un appel Codex Live est déjà en cours sur cette passerelle.",
     "preferences.cancel": "Annuler",
     "preferences.confirmImport": "Confirmer l’importation",
@@ -742,7 +936,7 @@ const UI_LOCALES = {
     "session.copyLink": "Copier le lien",
     "session.enterCode": "2. Saisis le code",
     "session.failed": "Échec de la connexion.",
-    "session.help": "Live Voice utilise ChatGPT via Codex OAuth. Connecte-toi avec le lien et le code affichés ici. Pour te déconnecter, passe par les paramètres de fournisseurs de Hermes Desktop ou exécute {command}.",
+    "session.help": "GPT Live Voice utilise ChatGPT via Codex OAuth. Connecte-toi avec le lien et le code affichés ici. Pour te déconnecter, passe par les paramètres de fournisseurs de Hermes Desktop ou exécute {command}.",
     "session.info": "À propos de la connexion",
     "session.none": "Non connecté",
     "session.openLink": "1. Ouvre le lien",
@@ -767,18 +961,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "L’agent épinglé ne figure pas parmi les agents vocaux disponibles.",
     "settings.uiLocale": "Langue de l’interface",
     "settings.uiLocaleAuto": "Suivre Desktop",
-    "settings.uiLocaleHelp": "S’applique aux commandes traduites de Live Voice et aux messages de lecture audio. Ne change ni la langue parlée ni la voix.",
+    "settings.uiLocaleHelp": "S’applique aux commandes traduites de GPT Live Voice et aux messages de lecture audio. Ne change ni la langue parlée ni la voix.",
     "settings.unverifiedAgent": "Impossible de confirmer l’agent de la fenêtre active.",
     "settings.voice": "Voix",
     "settings.workHelp": "Les tâches utilisent les outils et le modèle de la discussion ouverte. La voix n’exécute pas de tâche elle-même.",
     "settings.workInChat": "Travailler dans la discussion",
     "usage.day": "24 h : {minutes} min",
-    "usage.measured": "L’utilisation est enregistrée à la fin de chaque appel.",
+    "usage.measured": "Estimation locale en fin d’appel : durée audio signalée ou, si elle manque ou vaut zéro, durée de connexion. Ce n’est pas le quota du fournisseur.",
     "usage.nearLimit": "Proche de la limite",
     "usage.refresh": "Actualiser l’utilisation",
     "usage.reset": "Renouvellement : {time}",
-    "usage.rolling": "Live Voice (5 dernières heures)",
+    "usage.rolling": "GPT Live Voice (5 dernières heures)",
+    "usage.saveFailed": "Impossible de confirmer l’enregistrement local de la durée de l’appel.",
     "usage.title": "Utilisation",
+    "usage.unavailable": "Compteur vocal local indisponible.",
     "usage.used": "Utilisé : {percent}",
     "usage.week": "7 j : {minutes} min · Appels : {calls}",
     "usage.weekly": "Hebdomadaire"
@@ -800,9 +996,9 @@ const UI_LOCALES = {
     "audio.unavailable": "Impossibile aprire il microfono.",
     "audio.waiting": "In attesa dell’accesso al microfono…",
     "call.agentUnavailable": "L’agente selezionato non è disponibile per le chiamate.",
-    "call.backendMissing": "Manca il backend di Live Voice. Abilita talk-desktop in Hermes e riavvia il gateway.",
+    "call.backendMissing": "Manca il backend di GPT Live Voice. Abilita talk-desktop in Hermes e riavvia il gateway.",
     "call.closed": "Chiamata terminata",
-    "call.configure": "Configura Live Voice",
+    "call.configure": "Configura GPT Live Voice",
     "call.connected": "Connesso",
     "call.connecting": "Connessione in corso…",
     "call.conversation": "Conversazione",
@@ -828,13 +1024,15 @@ const UI_LOCALES = {
     "call.noTranscript": "La trascrizione appare quando qualcuno parla.",
     "call.noVoiceAck": "Il gateway non ha confermato l’ID della voce richiesta.",
     "call.open": "È già in corso una chiamata vocale.",
+    "call.personaAbsent": "Nessun profilo agente inviato a Codex. Nome: {name}",
+    "call.personaSent": "Profilo dell’agente inviato a Codex: {name}",
     "call.quota": "Limite vocale di ChatGPT raggiunto. Il motore non è cambiato.",
     "call.reportedModel": "Modello dichiarato dal servizio: {model}",
     "call.requestedModel": "Modello richiesto: {model}",
     "call.requestedVoice": "ID voce richiesta: {voice}",
     "call.showAll": "Mostra tutto ▾",
     "call.speaking": "Sta parlando",
-    "call.start": "Avvia Live Voice",
+    "call.start": "Avvia GPT Live Voice",
     "call.transcript": "Trascrizione in diretta",
     "call.unmute": "Riattiva il microfono",
     "call.you": "Tu",
@@ -858,24 +1056,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "La ricerca delle voci non è supportata.",
     "catalog.voiceUnknown": "{voice} · compatibilità per singola chiamata sconosciuta",
     "catalog.voiceUnsupported": "{voice} · non selezionabile per singola chiamata",
+    "continuity.auto": "Riprendi automaticamente questa chat",
+    "continuity.autoHelp": "Ogni clic sul microfono invia a OpenAI fino a tre scambi recenti scritti o vocali, anche abbreviati. Trascrizioni in memoria per 15 min. Disattiva per cancellarle. Solo in questa finestra.",
+    "continuity.autoNotice": "Se attiva, ogni clic sul microfono invia a OpenAI fino a 3 scambi recenti.",
+    "continuity.choose": "Scegli gli scambi",
+    "continuity.empty": "Senza contesto",
+    "continuity.filtered": "Nessun estratto idoneo",
+    "continuity.independent": "Chiamata indipendente",
+    "continuity.loading": "Lettura degli ultimi messaggi…",
+    "continuity.omitted": "Alcuni messaggi sono stati esclusi per contenuto o dimensioni.",
+    "continuity.open": "Continua questa chat a voce",
+    "continuity.readFailed": "Cronologia non disponibile",
+    "continuity.review": "Solo gli scambi selezionati verranno inviati a OpenAI per questa chiamata.",
+    "continuity.sent": "Estratti inviati",
+    "continuity.share": "Condividi con GPT-Live e chiama",
+    "continuity.unavailable": "Chat non verificata. Attendi la risposta o avvia una chiamata indipendente.",
+    "handoff.answered": "Risposta ricevuta",
     "handoff.codeOmitted": "(blocco di codice omesso)",
     "handoff.disabled": "Le attività sono disattivate. Abilita «Lavora nella chat».",
+    "handoff.duplicate": "Duplicato ignorato. Nessuna nuova attività.",
+    "handoff.emptyRequest": "Richiesta vuota o non valida. Nessun invio.",
+    "handoff.ended": "Turno concluso. Controlla la chat.",
+    "handoff.expired": "Richiesta vocale scaduta. Nessun invio.",
     "handoff.failed": "Impossibile completare l’attività nella chat.",
+    "handoff.incomplete": "Trascrizione incompleta o inutilizzabile. Nessun invio.",
+    "handoff.interrupted": "Risposta interrotta o incompleta",
+    "handoff.localQueue": "Richiesta in coda, non ancora inviata.",
     "handoff.noChat": "Apri la chat dell’agente e riavvia la chiamata per delegare attività.",
+    "handoff.noFinal": "Trascrizione finale non ricevuta. Nessun invio.",
     "handoff.noText": "L’agente ha terminato senza una risposta visibile.",
+    "handoff.none": "Nessuna attività confermata per questa chiamata.",
+    "handoff.notConfirmed": "Richiesta non confermata. Nessun invio.",
+    "handoff.queueCount": "In attesa: {count}",
     "handoff.queued": "In coda: {request}",
+    "handoff.received": "Richiesta ricevuta da Hermes",
     "handoff.request": "Delega: {request}",
     "handoff.result": "Risultato: {result}",
     "handoff.resuming": "Ripresa dell’attività: {request}",
+    "handoff.review": "Verifica richiesta",
+    "handoff.rewritten": "La richiesta è stata riformulata. Controlla le tue parole prima di inviarle.",
+    "handoff.send": "Invia alla chat",
     "handoff.sendFailed": "Impossibile inviare la richiesta alla chat.",
-    "handoff.server": "L’agente sul server sta svolgendo l’attività.",
+    "handoff.sending": "Invio in corso…",
+    "handoff.server": "Richiesta delega al server",
     "handoff.smallTalk": "Nessuna attività da avviare. Risponde la voce.",
     "handoff.stale": "L’attività in coda è scaduta e non è stata eseguita.",
     "handoff.streaming": "La risposta dell’agente viene inviata alla voce.",
     "handoff.toolFailed": "Lo strumento {tool} non è riuscito.",
+    "handoff.toolStarted": "Strumento avviato",
+    "handoff.unconfirmed": "Invio non confermato. Controlla la chat prima di riprovare.",
+    "handoff.unknown": "Risultato non confermato. Controlla la chat.",
+    "handoff.unlinked": "Identificativo vocale mancante. Nessun invio.",
     "handoff.unverified": "Richiesta inviata, ma non è stato possibile verificare l’esito.",
-    "handoff.working": "Attività in corso nella chat…",
+    "handoff.waiting": "In coda in Hermes",
+    "handoff.working": "Elaborazione avviata",
     "help.about": "Informazioni su: {topic}",
+    "opening.ack": "Conferma",
+    "opening.codex": "Codex",
+    "opening.failed": "Errore: {step}",
+    "opening.history": "Cronologia",
+    "opening.preferences": "Impostazioni vocali",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Sessione vocale",
+    "opening.timeout": "Tempo scaduto: {step}",
     "preferences.busy": "Su questo gateway è già in corso una chiamata Codex Live.",
     "preferences.cancel": "Annulla",
     "preferences.confirmImport": "Conferma importazione",
@@ -917,7 +1160,7 @@ const UI_LOCALES = {
     "session.copyLink": "Copia link",
     "session.enterCode": "2. Inserisci il codice",
     "session.failed": "Accesso non riuscito.",
-    "session.help": "Live Voice usa ChatGPT tramite Codex OAuth. Accedi con il link e il codice dispositivo qui indicati. Per uscire, usa le impostazioni dei fornitori di Hermes Desktop o esegui {command}.",
+    "session.help": "GPT Live Voice usa ChatGPT tramite Codex OAuth. Accedi con il link e il codice dispositivo qui indicati. Per uscire, usa le impostazioni dei fornitori di Hermes Desktop o esegui {command}.",
     "session.info": "Informazioni sull’accesso",
     "session.none": "Accesso non effettuato",
     "session.openLink": "1. Apri il link",
@@ -942,18 +1185,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "L’agente fissato non è nell’elenco per le chiamate vocali.",
     "settings.uiLocale": "Lingua dell’interfaccia",
     "settings.uiLocaleAuto": "Segui Desktop",
-    "settings.uiLocaleHelp": "Si applica ai comandi tradotti di Live Voice e ai messaggi di riproduzione. Non cambia la lingua parlata né la voce.",
+    "settings.uiLocaleHelp": "Si applica ai comandi tradotti di GPT Live Voice e ai messaggi di riproduzione. Non cambia la lingua parlata né la voce.",
     "settings.unverifiedAgent": "Impossibile verificare l’agente della finestra attiva.",
     "settings.voice": "Voce",
     "settings.workHelp": "Le attività usano gli strumenti e il modello della chat aperta. La voce non svolge attività da sola.",
     "settings.workInChat": "Lavora nella chat",
     "usage.day": "24 ore: {minutes} min",
-    "usage.measured": "L’utilizzo viene registrato al termine di ogni chiamata.",
+    "usage.measured": "Stima locale a fine chiamata: durata audio segnalata o, se assente o pari a zero, tempo di connessione. Non è la quota del fornitore.",
     "usage.nearLimit": "Vicino al limite",
     "usage.refresh": "Aggiorna l’utilizzo",
     "usage.reset": "Ripristino: {time}",
-    "usage.rolling": "Live Voice (ultime 5 ore)",
+    "usage.rolling": "GPT Live Voice (ultime 5 ore)",
+    "usage.saveFailed": "Impossibile confermare il salvataggio locale del consumo vocale.",
     "usage.title": "Utilizzo",
+    "usage.unavailable": "Consumo vocale locale non disponibile.",
     "usage.used": "Utilizzato: {percent}",
     "usage.week": "7 giorni: {minutes} min · Chiamate: {calls}",
     "usage.weekly": "Settimanale"
@@ -975,9 +1220,9 @@ const UI_LOCALES = {
     "audio.unavailable": "マイクを開けませんでした。",
     "audio.waiting": "マイクへのアクセス許可を待っています…",
     "call.agentUnavailable": "選択したエージェントは通話に対応していません。",
-    "call.backendMissing": "Live Voice のバックエンドがありません。Hermes で talk-desktop を有効にし、ゲートウェイを再起動してください。",
+    "call.backendMissing": "GPT Live Voice のバックエンドがありません。Hermes で talk-desktop を有効にし、ゲートウェイを再起動してください。",
     "call.closed": "通話が終了しました",
-    "call.configure": "Live Voice を設定",
+    "call.configure": "GPT Live Voice を設定",
     "call.connected": "接続済み",
     "call.connecting": "接続中…",
     "call.conversation": "会話",
@@ -1003,13 +1248,15 @@ const UI_LOCALES = {
     "call.noTranscript": "発話があると、ここに文字起こしが表示されます。",
     "call.noVoiceAck": "ゲートウェイが要求した音声 ID を確認しませんでした。",
     "call.open": "すでに通話中です。",
+    "call.personaAbsent": "エージェントのプロフィールは Codex に送信されていません。名前：{name}",
+    "call.personaSent": "Codex に送信したエージェントのプロフィール：{name}",
     "call.quota": "ChatGPT の音声利用上限に達しました。エンジンは切り替えていません。",
     "call.reportedModel": "サービスが報告したモデル：{model}",
     "call.requestedModel": "要求したモデル：{model}",
     "call.requestedVoice": "要求した音声 ID：{voice}",
     "call.showAll": "すべて表示 ▾",
     "call.speaking": "発話中",
-    "call.start": "Live Voice を開始",
+    "call.start": "GPT Live Voice を開始",
     "call.transcript": "ライブ文字起こし",
     "call.unmute": "マイクのミュートを解除",
     "call.you": "あなた",
@@ -1033,24 +1280,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "声の一覧の取得には対応していません。",
     "catalog.voiceUnknown": "{voice} · 通話ごとに選択できるか不明です",
     "catalog.voiceUnsupported": "{voice} · 通話ごとには選択できません",
+    "continuity.auto": "このチャットを自動で再開",
+    "continuity.autoHelp": "マイクを押すたびに、直近のテキスト・音声のやりとりを最大3往復、必要に応じて短縮してOpenAIに送信します。音声の文字起こしはメモリに15分間保持され、オフにすると消去されます。このウィンドウのみ。",
+    "continuity.autoNotice": "オンにすると、マイクを押すたびに直近の最大3往復を OpenAI に送ります。",
+    "continuity.choose": "やりとりを選ぶ",
+    "continuity.empty": "履歴なし",
+    "continuity.filtered": "使用できる抜粋なし",
+    "continuity.independent": "履歴なしで通話",
+    "continuity.loading": "最近のメッセージを読み込み中…",
+    "continuity.omitted": "内容や長さにより、一部のメッセージを除外しました。",
+    "continuity.open": "このチャットを音声で続ける",
+    "continuity.readFailed": "履歴を取得できません",
+    "continuity.review": "今回の通話では、選択したやりとりだけを OpenAI に送ります。",
+    "continuity.sent": "抜粋を送信済み",
+    "continuity.share": "GPT-Live に共有して通話",
+    "continuity.unavailable": "チャットを確認できません。返信を待つか、独立した通話を開始してください。",
+    "handoff.answered": "返信を受信しました",
     "handoff.codeOmitted": "（コードブロックを省略）",
     "handoff.disabled": "タスクは無効です。「チャットで作業」を有効にしてください。",
+    "handoff.duplicate": "重複した依頼です。新たなタスクはありません。",
+    "handoff.emptyRequest": "依頼が空か無効なため、送信していません。",
+    "handoff.ended": "処理が終了しました。チャットを確認してください。",
+    "handoff.expired": "依頼の有効期限が切れたため、送信していません。",
     "handoff.failed": "チャットでタスクを完了できませんでした。",
+    "handoff.incomplete": "文字起こしが不完全か無効なため、送信していません。",
+    "handoff.interrupted": "応答が中断されたか未完了です",
+    "handoff.localQueue": "リクエストは待機中で、まだ送信されていません。",
     "handoff.noChat": "タスクを引き継ぐには、エージェントのチャットを開いて通話をやり直してください。",
+    "handoff.noFinal": "最終的な文字起こしが届かず、送信していません。",
     "handoff.noText": "エージェントの処理は終了しましたが、表示できる応答がありません。",
+    "handoff.none": "この通話で確認されたタスクはありません。",
+    "handoff.notConfirmed": "依頼が確認されず、送信していません。",
+    "handoff.queueCount": "待機中：{count} 件",
     "handoff.queued": "待機中：{request}",
+    "handoff.received": "Hermes がリクエストを受信",
     "handoff.request": "引き継ぎ：{request}",
     "handoff.result": "結果：{result}",
     "handoff.resuming": "待機中のタスクを再開：{request}",
+    "handoff.review": "依頼を確認",
+    "handoff.rewritten": "依頼が言い換えられました。送信前に発話内容をご確認ください。",
+    "handoff.send": "チャットに送信",
     "handoff.sendFailed": "チャットにリクエストを送れませんでした。",
-    "handoff.server": "サーバー側のエージェントが作業中です。",
+    "handoff.sending": "送信中…",
+    "handoff.server": "サーバーへの委任を要求しました",
     "handoff.smallTalk": "実行するタスクはありません。音声が直接応答します。",
     "handoff.stale": "待機中のタスクは期限切れのため実行されませんでした。",
     "handoff.streaming": "エージェントの応答を音声に送信しています。",
     "handoff.toolFailed": "ツール {tool} の実行に失敗しました。",
+    "handoff.toolStarted": "ツールを起動しました",
+    "handoff.unconfirmed": "送信を確認できません。再試行の前にチャットを確認してください。",
+    "handoff.unknown": "結果は未確認です。チャットを確認してください。",
+    "handoff.unlinked": "発話 ID がないため、送信していません。",
     "handoff.unverified": "リクエストは送信されましたが、結果を確認できませんでした。",
-    "handoff.working": "チャットで作業中…",
+    "handoff.waiting": "Hermes で順番待ち",
+    "handoff.working": "処理を開始しました",
     "help.about": "{topic}について",
+    "opening.ack": "確認",
+    "opening.codex": "Codex",
+    "opening.failed": "エラー：{step}",
+    "opening.history": "チャット履歴",
+    "opening.preferences": "音声設定",
+    "opening.rtc": "WebRTC",
+    "opening.session": "音声セッション",
+    "opening.timeout": "タイムアウト：{step}",
     "preferences.busy": "このゲートウェイでは既に Codex Live の通話が進行中です。",
     "preferences.cancel": "キャンセル",
     "preferences.confirmImport": "インポートを確定",
@@ -1092,7 +1384,7 @@ const UI_LOCALES = {
     "session.copyLink": "リンクをコピー",
     "session.enterCode": "2. コードを入力",
     "session.failed": "ログインに失敗しました。",
-    "session.help": "Live Voice は Codex OAuth 経由で ChatGPT を使います。表示されたリンクとデバイスコードでログインしてください。ログアウトするには Hermes Desktop のプロバイダー設定を開くか、{command} を実行してください。",
+    "session.help": "GPT Live Voice は Codex OAuth 経由で ChatGPT を使います。表示されたリンクとデバイスコードでログインしてください。ログアウトするには Hermes Desktop のプロバイダー設定を開くか、{command} を実行してください。",
     "session.info": "ログインについて",
     "session.none": "未ログイン",
     "session.openLink": "1. リンクを開く",
@@ -1117,18 +1409,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "固定したエージェントは音声通話の一覧にありません。",
     "settings.uiLocale": "表示言語",
     "settings.uiLocaleAuto": "Desktop の設定に従う",
-    "settings.uiLocaleHelp": "翻訳済みの Live Voice の操作項目と再生メッセージに適用されます。会話の言語や声は変わりません。",
+    "settings.uiLocaleHelp": "翻訳済みの GPT Live Voice の操作項目と再生メッセージに適用されます。会話の言語や声は変わりません。",
     "settings.unverifiedAgent": "現在のウィンドウのエージェントを確認できませんでした。",
     "settings.voice": "声",
     "settings.workHelp": "タスクには開いているチャットのツールとモデルを使います。音声自体はタスクを実行しません。",
     "settings.workInChat": "チャットで作業",
     "usage.day": "24 時間：{minutes} 分",
-    "usage.measured": "使用量は通話終了時に記録されます。",
+    "usage.measured": "通話終了時のローカル推定値です。通知された音声時間がない場合やゼロの場合は接続時間を使います。提供元の利用枠ではありません。",
     "usage.nearLimit": "上限に近づいています",
     "usage.refresh": "使用量を更新",
     "usage.reset": "リセット：{time}",
-    "usage.rolling": "Live Voice（過去 5 時間）",
+    "usage.rolling": "GPT Live Voice（過去 5 時間）",
+    "usage.saveFailed": "音声の使用量がローカルに保存されたか確認できませんでした。",
     "usage.title": "使用量",
+    "usage.unavailable": "ローカルの音声使用量を取得できません。",
     "usage.used": "使用済み：{percent}",
     "usage.week": "7 日間：{minutes} 分・通話：{calls} 件",
     "usage.weekly": "週ごと"
@@ -1150,9 +1444,9 @@ const UI_LOCALES = {
     "audio.unavailable": "Не удалось открыть микрофон.",
     "audio.waiting": "Ожидание разрешения на доступ к микрофону…",
     "call.agentUnavailable": "Выбранный агент недоступен для голосовых звонков.",
-    "call.backendMissing": "Серверная часть Live Voice отсутствует. Включите talk-desktop в Hermes и перезапустите шлюз.",
+    "call.backendMissing": "Серверная часть GPT Live Voice отсутствует. Включите talk-desktop в Hermes и перезапустите шлюз.",
     "call.closed": "Звонок завершён",
-    "call.configure": "Настроить Live Voice",
+    "call.configure": "Настроить GPT Live Voice",
     "call.connected": "Подключено",
     "call.connecting": "Подключение…",
     "call.conversation": "Разговор",
@@ -1178,13 +1472,15 @@ const UI_LOCALES = {
     "call.noTranscript": "Когда кто-нибудь заговорит, здесь появится текст.",
     "call.noVoiceAck": "Шлюз не подтвердил запрошенный идентификатор голоса.",
     "call.open": "Голосовой звонок уже идёт.",
+    "call.personaAbsent": "Профиль агента не отправлен в Codex. Имя: {name}",
+    "call.personaSent": "Профиль агента отправлен в Codex: {name}",
     "call.quota": "Достигнут лимит голосового режима ChatGPT. Движок не переключён.",
     "call.reportedModel": "Модель по данным сервиса: {model}",
     "call.requestedModel": "Запрошенная модель: {model}",
     "call.requestedVoice": "Запрошенный идентификатор голоса: {voice}",
     "call.showAll": "Показать всё ▾",
     "call.speaking": "Говорит",
-    "call.start": "Запустить Live Voice",
+    "call.start": "Запустить GPT Live Voice",
     "call.transcript": "Расшифровка звонка",
     "call.unmute": "Включить микрофон",
     "call.you": "Вы",
@@ -1208,24 +1504,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "Получение списка голосов не поддерживается.",
     "catalog.voiceUnknown": "{voice} · возможность выбора для отдельного звонка неизвестна",
     "catalog.voiceUnsupported": "{voice} · нельзя выбрать для отдельного звонка",
+    "continuity.auto": "Автоматически продолжать этот чат",
+    "continuity.autoHelp": "Каждое нажатие микрофона отправляет OpenAI до трёх последних пар реплик из текста или голоса, иногда сокращённых. Расшифровка хранится в памяти 15 минут. Выключите для очистки. Только в этом окне.",
+    "continuity.autoNotice": "Если включено, каждое нажатие на микрофон отправляет в OpenAI до 3 последних пар реплик.",
+    "continuity.choose": "Выбрать сообщения",
+    "continuity.empty": "Без контекста",
+    "continuity.filtered": "Нет подходящих реплик",
+    "continuity.independent": "Звонок без истории",
+    "continuity.loading": "Загрузка последних сообщений…",
+    "continuity.omitted": "Некоторые сообщения пропущены из-за содержимого или размера.",
+    "continuity.open": "Продолжить этот чат голосом",
+    "continuity.readFailed": "История недоступна",
+    "continuity.review": "Для этого звонка в OpenAI будут отправлены только отмеченные реплики.",
+    "continuity.sent": "Отрывки отправлены",
+    "continuity.share": "Поделиться с GPT-Live и позвонить",
+    "continuity.unavailable": "Чат не подтверждён. Дождитесь ответа или начните отдельный звонок.",
+    "handoff.answered": "Получен ответ",
     "handoff.codeOmitted": "(блок кода пропущен)",
     "handoff.disabled": "Задачи отключены. Включите «Работать в чате».",
+    "handoff.duplicate": "Дубликат пропущен. Новая задача не создана.",
+    "handoff.emptyRequest": "Пустой или неверный запрос. Ничего не отправлено.",
+    "handoff.ended": "Обработка завершена. Проверьте чат.",
+    "handoff.expired": "Срок запроса истёк. Ничего не отправлено.",
     "handoff.failed": "Не удалось выполнить задачу в чате.",
+    "handoff.incomplete": "Расшифровка неполная или непригодная. Ничего не отправлено.",
+    "handoff.interrupted": "Ответ прерван или неполон",
+    "handoff.localQueue": "Запрос в очереди, ещё не отправлен.",
     "handoff.noChat": "Чтобы передать задачу, откройте чат агента и начните звонок заново.",
+    "handoff.noFinal": "Итоговая расшифровка не получена. Ничего не отправлено.",
     "handoff.noText": "Агент завершил работу без видимого ответа.",
+    "handoff.none": "В этом звонке нет подтверждённых задач.",
+    "handoff.notConfirmed": "Запрос не подтверждён. Ничего не отправлено.",
+    "handoff.queueCount": "Ожидают: {count}",
     "handoff.queued": "В очереди: {request}",
+    "handoff.received": "Hermes получил запрос",
     "handoff.request": "Передача задачи: {request}",
     "handoff.result": "Результат: {result}",
     "handoff.resuming": "Задача из очереди запущена: {request}",
+    "handoff.review": "Проверить запрос",
+    "handoff.rewritten": "Запрос перефразирован. Проверьте свои слова перед отправкой.",
+    "handoff.send": "Отправить в чат",
     "handoff.sendFailed": "Не удалось отправить запрос в чат.",
-    "handoff.server": "Агент на сервере выполняет задачу.",
+    "handoff.sending": "Отправка…",
+    "handoff.server": "Запрошена передача на сервер",
     "handoff.smallTalk": "Задачи нет. Голос ответит напрямую.",
     "handoff.stale": "Время ожидания задачи истекло. Она не была выполнена.",
     "handoff.streaming": "Ответ агента передаётся в голосовой режим.",
     "handoff.toolFailed": "Сбой при выполнении инструмента {tool}.",
+    "handoff.toolStarted": "Инструмент запущен",
+    "handoff.unconfirmed": "Отправка не подтверждена. Проверьте чат перед повторной попыткой.",
+    "handoff.unknown": "Результат не подтверждён. Проверьте чат.",
+    "handoff.unlinked": "Нет идентификатора реплики. Ничего не отправлено.",
     "handoff.unverified": "Запрос отправлен, но результат не удалось проверить.",
-    "handoff.working": "Задача выполняется в чате…",
+    "handoff.waiting": "В очереди Hermes",
+    "handoff.working": "Обработка началась",
     "help.about": "Подробнее: {topic}",
+    "opening.ack": "Подтверждение",
+    "opening.codex": "Codex",
+    "opening.failed": "Ошибка: {step}",
+    "opening.history": "История чата",
+    "opening.preferences": "Настройки голоса",
+    "opening.rtc": "WebRTC",
+    "opening.session": "Голосовой сеанс",
+    "opening.timeout": "Время ожидания истекло: {step}",
     "preferences.busy": "На этом шлюзе уже идёт звонок Codex Live.",
     "preferences.cancel": "Отмена",
     "preferences.confirmImport": "Подтвердить импорт",
@@ -1267,7 +1608,7 @@ const UI_LOCALES = {
     "session.copyLink": "Скопировать ссылку",
     "session.enterCode": "2. Введите код",
     "session.failed": "Не удалось войти.",
-    "session.help": "Live Voice использует ChatGPT через Codex OAuth. Для входа используйте ссылку и код устройства. Для выхода откройте настройки поставщиков в Hermes Desktop или выполните {command}.",
+    "session.help": "GPT Live Voice использует ChatGPT через Codex OAuth. Для входа используйте ссылку и код устройства. Для выхода откройте настройки поставщиков в Hermes Desktop или выполните {command}.",
     "session.info": "О входе",
     "session.none": "Вход не выполнен",
     "session.openLink": "1. Откройте ссылку",
@@ -1292,18 +1633,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "Закреплённого агента нет в списке для звонков.",
     "settings.uiLocale": "Язык интерфейса",
     "settings.uiLocaleAuto": "Как в Desktop",
-    "settings.uiLocaleHelp": "Применяется к переведённым элементам Live Voice и сообщениям о воспроизведении. Не меняет язык разговора или голос.",
+    "settings.uiLocaleHelp": "Применяется к переведённым элементам GPT Live Voice и сообщениям о воспроизведении. Не меняет язык разговора или голос.",
     "settings.unverifiedAgent": "Не удалось проверить агента активного окна.",
     "settings.voice": "Голос",
     "settings.workHelp": "Задачи используют инструменты и модель открытого чата. Голос сам задачи не выполняет.",
     "settings.workInChat": "Работать в чате",
     "usage.day": "24 ч: {minutes} мин",
-    "usage.measured": "Расход записывается после каждого звонка.",
+    "usage.measured": "Локальная оценка по завершении звонка: длительность аудио, а если она неизвестна или равна нулю — время соединения. Это не квота провайдера.",
     "usage.nearLimit": "Лимит почти исчерпан",
     "usage.refresh": "Обновить расход",
     "usage.reset": "Сброс: {time}",
-    "usage.rolling": "Live Voice (последние 5 ч)",
+    "usage.rolling": "GPT Live Voice (последние 5 ч)",
+    "usage.saveFailed": "Не удалось подтвердить, что данные голосового вызова сохранены локально.",
     "usage.title": "Расход",
+    "usage.unavailable": "Локальный счётчик звонков недоступен.",
     "usage.used": "Израсходовано: {percent}",
     "usage.week": "7 дн.: {minutes} мин · Звонки: {calls}",
     "usage.weekly": "За неделю"
@@ -1325,9 +1668,9 @@ const UI_LOCALES = {
     "audio.unavailable": "无法打开麦克风。",
     "audio.waiting": "正在等待麦克风访问权限…",
     "call.agentUnavailable": "所选智能体不支持语音通话。",
-    "call.backendMissing": "缺少 Live Voice 后端。请在 Hermes 中启用 talk-desktop，然后重启网关。",
+    "call.backendMissing": "缺少 GPT Live Voice 后端。请在 Hermes 中启用 talk-desktop，然后重启网关。",
     "call.closed": "通话已结束",
-    "call.configure": "配置 Live Voice",
+    "call.configure": "配置 GPT Live Voice",
     "call.connected": "已连接",
     "call.connecting": "正在连接…",
     "call.conversation": "对话",
@@ -1353,13 +1696,15 @@ const UI_LOCALES = {
     "call.noTranscript": "有人说话时，此处会显示转写。",
     "call.noVoiceAck": "网关未确认请求的语音 ID。",
     "call.open": "已有语音通话正在进行。",
+    "call.personaAbsent": "未向 Codex 发送智能体资料。名称：{name}",
+    "call.personaSent": "已向 Codex 发送智能体资料：{name}",
     "call.quota": "已达到 ChatGPT 语音用量上限。未切换引擎。",
     "call.reportedModel": "服务报告的模型：{model}",
     "call.requestedModel": "请求的模型：{model}",
     "call.requestedVoice": "请求的语音 ID：{voice}",
     "call.showAll": "展开全部 ▾",
     "call.speaking": "正在说话",
-    "call.start": "启动 Live Voice",
+    "call.start": "启动 GPT Live Voice",
     "call.transcript": "实时转写",
     "call.unmute": "取消麦克风静音",
     "call.you": "你",
@@ -1383,24 +1728,69 @@ const UI_LOCALES = {
     "catalog.unsupported": "不支持查询语音列表。",
     "catalog.voiceUnknown": "{voice} · 是否可按通话选择未知",
     "catalog.voiceUnsupported": "{voice} · 无法按通话选择",
+    "continuity.auto": "自动继续此对话",
+    "continuity.autoHelp": "每次点击麦克风都会将最近最多三轮文字或语音对话发送给 OpenAI，内容可能经过截短。语音转写在内存中保留 15 分钟，关闭此选项即可清除。仅限当前窗口。",
+    "continuity.autoNotice": "开启后，每次点击麦克风都会将最近最多 3 轮对话发送给 OpenAI。",
+    "continuity.choose": "选择对话内容",
+    "continuity.empty": "无上下文",
+    "continuity.filtered": "无可用摘录",
+    "continuity.independent": "独立通话",
+    "continuity.loading": "正在读取最近的消息…",
+    "continuity.omitted": "部分消息因内容或长度被排除。",
+    "continuity.open": "用语音继续此对话",
+    "continuity.readFailed": "历史记录不可用",
+    "continuity.review": "本次通话只会将勾选的内容发送给 OpenAI。",
+    "continuity.sent": "已发送摘录",
+    "continuity.share": "分享给 GPT-Live 并通话",
+    "continuity.unavailable": "无法验证对话。请等待回答结束或发起独立通话。",
+    "handoff.answered": "已收到回复",
     "handoff.codeOmitted": "（已省略代码块）",
     "handoff.disabled": "任务已关闭，请启用“在聊天中处理任务”。",
+    "handoff.duplicate": "已忽略重复请求，未创建新任务。",
+    "handoff.emptyRequest": "请求为空或无效，未发送。",
+    "handoff.ended": "处理已结束，请查看聊天。",
+    "handoff.expired": "语音请求已过期，未发送。",
     "handoff.failed": "无法在聊天中完成任务。",
+    "handoff.incomplete": "转录不完整或不可用，未发送。",
+    "handoff.interrupted": "回复中断或不完整",
+    "handoff.localQueue": "请求已排队，尚未发送。",
     "handoff.noChat": "要委托任务，请打开智能体的聊天并重新通话。",
+    "handoff.noFinal": "未收到最终转录，未发送。",
     "handoff.noText": "智能体已完成，但没有可见回复。",
+    "handoff.none": "本次通话没有已确认的任务。",
+    "handoff.notConfirmed": "请求未经确认，未发送。",
+    "handoff.queueCount": "等待中：{count}",
     "handoff.queued": "已排队：{request}",
+    "handoff.received": "Hermes 已收到请求",
     "handoff.request": "委托：{request}",
     "handoff.result": "结果：{result}",
     "handoff.resuming": "开始处理排队任务：{request}",
+    "handoff.review": "核对请求",
+    "handoff.rewritten": "语音助手改写了请求，请在发送前核对原话。",
+    "handoff.send": "发送到聊天",
     "handoff.sendFailed": "无法将请求发送到聊天。",
-    "handoff.server": "服务器上的智能体正在处理任务。",
+    "handoff.sending": "正在发送…",
+    "handoff.server": "已请求委派给服务器",
     "handoff.smallTalk": "无需执行任务，语音将直接回复。",
     "handoff.stale": "排队任务已过期，未执行。",
     "handoff.streaming": "正在把智能体的回复发送给语音。",
     "handoff.toolFailed": "工具 {tool} 执行失败。",
+    "handoff.toolStarted": "已启动工具",
+    "handoff.unconfirmed": "发送未确认。重试前请先查看聊天。",
+    "handoff.unknown": "结果尚未确认，请查看聊天。",
+    "handoff.unlinked": "缺少语音标识，未发送。",
     "handoff.unverified": "请求已发送，但无法确认结果。",
-    "handoff.working": "正在聊天中处理任务…",
+    "handoff.waiting": "已在 Hermes 排队",
+    "handoff.working": "已开始处理",
     "help.about": "关于：{topic}",
+    "opening.ack": "确认",
+    "opening.codex": "Codex",
+    "opening.failed": "失败：{step}",
+    "opening.history": "聊天记录",
+    "opening.preferences": "语音设置",
+    "opening.rtc": "WebRTC",
+    "opening.session": "语音会话",
+    "opening.timeout": "超时：{step}",
     "preferences.busy": "此网关已有正在进行的 Codex Live 通话。",
     "preferences.cancel": "取消",
     "preferences.confirmImport": "确认导入",
@@ -1442,7 +1832,7 @@ const UI_LOCALES = {
     "session.copyLink": "复制链接",
     "session.enterCode": "2. 输入代码",
     "session.failed": "登录失败。",
-    "session.help": "Live Voice 通过 Codex OAuth 使用 ChatGPT。请使用此处显示的链接和设备代码登录。要退出登录，请使用 Hermes Desktop 的提供商设置或运行 {command}。",
+    "session.help": "GPT Live Voice 通过 Codex OAuth 使用 ChatGPT。请使用此处显示的链接和设备代码登录。要退出登录，请使用 Hermes Desktop 的提供商设置或运行 {command}。",
     "session.info": "关于登录",
     "session.none": "未登录",
     "session.openLink": "1. 打开链接",
@@ -1467,18 +1857,20 @@ const UI_LOCALES = {
     "settings.pinnedUnavailable": "固定的智能体不在语音通话列表中。",
     "settings.uiLocale": "界面语言",
     "settings.uiLocaleAuto": "跟随桌面应用",
-    "settings.uiLocaleHelp": "适用于已翻译的 Live Voice 控件和播放提示，不会更改对话语言或语音音色。",
+    "settings.uiLocaleHelp": "适用于已翻译的 GPT Live Voice 控件和播放提示，不会更改对话语言或语音音色。",
     "settings.unverifiedAgent": "无法确认当前窗口的智能体。",
     "settings.voice": "语音",
     "settings.workHelp": "任务使用当前聊天的工具和模型。语音本身不执行任务。",
     "settings.workInChat": "在聊天中处理任务",
     "usage.day": "24 小时：{minutes} 分钟",
-    "usage.measured": "在每次通话结束时记录用量。",
+    "usage.measured": "通话结束时在本地估算：使用上报的音频时长，未上报或为零时改用连接时长。这不是服务商的配额。",
     "usage.nearLimit": "接近用量上限",
     "usage.refresh": "刷新用量",
     "usage.reset": "重置时间：{time}",
-    "usage.rolling": "Live Voice（过去 5 小时）",
+    "usage.rolling": "GPT Live Voice（过去 5 小时）",
+    "usage.saveFailed": "无法确认语音用量是否已保存到本地。",
     "usage.title": "用量",
+    "usage.unavailable": "无法获取本地语音用量。",
     "usage.used": "已用：{percent}",
     "usage.week": "7 天：{minutes} 分钟 · 通话：{calls} 次",
     "usage.weekly": "每周"
@@ -1589,6 +1981,7 @@ const LANGUAGE = (() => {
   const locale = String((typeof navigator !== 'undefined' && navigator.language) || '').toLowerCase()
   const primary = locale.replace(/_/g, '-').split('-', 1)[0]
   if (primary === 'de') return 'de'
+  if (primary === 'fr') return 'fr'
   if (primary === 'es') return 'es'
   return 'en'
 })()
@@ -1597,24 +1990,39 @@ const DE = {
   'Agent error: ': 'Agentenfehler: ',
   'unknown': 'unbekannt',
   'Empty request.': 'Leere Anfrage.',
-  'That request is already in progress in the chat; wait for its response.': 'Diese Anfrage wird im Chat bereits bearbeitet. Warte auf die Antwort.',
   'This call is not bound to that agent’s chat. Open the correct chat and restart the call.': 'Der Anruf ist nicht mit dem Chat dieses Agenten verbunden. Öffne den richtigen Chat und starte den Anruf neu.',
   'The original chat gateway is unavailable': 'Das Gateway des ursprünglichen Chats ist nicht verfügbar',
   'The request was sent to the chat, but this host cannot verify the result for this turn.': 'Die Anfrage wurde an den Chat gesendet, aber dieser Host kann die Antwort nicht diesem Gesprächsschritt zuordnen.',
   'Could not send to the chat: ': 'Konnte nicht an den Chat senden: ',
-  'The agent is still working in the chat; tell the user the response will appear there shortly.': 'Der Agent arbeitet noch im Chat. Die Antwort erscheint in Kürze dort.',
   'The agent finished without visible text.': 'Der Agent hat ohne sichtbaren Text geantwortet.',
-  '[The real agent is ALREADY working on this request in the user’s chat. Now say ONE very short sentence (at most 8 words) in THEIR language confirming that you are handling it; do not give any results yet.]': '[Der eigentliche Agent bearbeitet diese Anfrage BEREITS im Chat. Bestätige jetzt mit EINEM sehr kurzen Satz (höchstens 8 Wörter) in der Sprache des Nutzers, dass du dich darum kümmerst. Nenne noch keine Ergebnisse.]',
   'The tool ': 'Das Tool ', ' failed: ': ' ist fehlgeschlagen: ', '(code block omitted)': '(Codeblock ausgelassen)',
-  'The user was just chatting, not asking for work. Reply briefly and naturally; if they were asking about something in progress, tell them you are still on it. Nothing to run.': 'Der Nutzer hat nur geplaudert und keine Aufgabe gestellt. Antworte kurz und natürlich. Falls nach einer laufenden Aufgabe gefragt wurde, sage, dass du noch daran arbeitest. Es ist nichts auszuführen.',
   'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.': 'Ich kann das nicht ausführen: „Im Chat arbeiten“ ist deaktiviert. Bitte aktiviere die Option in den Mikrofoneinstellungen.',
-  'A task is already in progress. Tell the user this request is queued and will be sent to the chat when its turn comes.': 'Eine Aufgabe läuft bereits. Sage dem Nutzer, dass diese Anfrage in der Warteschlange steht und der Reihe nach an den Chat gesendet wird.',
   'The task could not be completed in the chat.': 'Die Aufgabe konnte im Chat nicht abgeschlossen werden.', 'result: ': 'Ergebnis: ',
   'Task result (answer the user with this, briefly and naturally): ': 'Aufgabenergebnis (antworte dem Nutzer kurz und natürlich damit): ',
-  'The queued task went stale and was not run. Tell the user that if they still want it, to say it again and you will run it right away.': 'Die Aufgabe in der Warteschlange ist veraltet und wurde nicht ausgeführt. Bitte den Nutzer, sie erneut zu nennen, falls sie noch erledigt werden soll.',
   'disconnected': 'getrennt', 'failed': 'Fehlgeschlagen', 'closed': 'geschlossen',
 }
-const tr = (es, en, de) => LANGUAGE === 'de' ? (de || DE[en] || en) : (EN ? en : es)
+const FR = {
+  'Agent error: ': 'Erreur de l’agent : ',
+  'unknown': 'inconnue',
+  'Empty request.': 'Demande vide.',
+  'This call is not bound to that agent’s chat. Open the correct chat and restart the call.': 'Cet appel n’est pas lié à la discussion de cet agent. Ouvre la bonne discussion et relance l’appel.',
+  'The original chat gateway is unavailable': 'La passerelle de la discussion d’origine est indisponible',
+  'The request was sent to the chat, but this host cannot verify the result for this turn.': 'La demande a été envoyée au chat, mais cette version ne peut pas vérifier que la réponse correspond bien à cette demande.',
+  'Could not send to the chat: ': 'Envoi au chat impossible : ',
+  'The agent finished without visible text.': 'L’agent a terminé sans renvoyer de texte visible.',
+  'The tool ': 'L’outil ',
+  ' failed: ': ' a échoué : ',
+  '(code block omitted)': '(bloc de code omis)',
+  'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.': 'Je ne peux pas lancer cette tâche : le travail dans le chat est désactivé. Demande à ton interlocuteur de l’activer dans les réglages du micro.',
+  'The task could not be completed in the chat.': 'La tâche n’a pas pu aboutir dans le chat.',
+  'result: ': 'résultat : ',
+  'Task result (answer the user with this, briefly and naturally): ': 'Résultat de la tâche (réponds brièvement et naturellement à partir de ce résultat) : ',
+  'disconnected': 'déconnecté',
+  'failed': 'échec',
+  'closed': 'fermé',
+}
+const tr = (es, en, de) => LANGUAGE === 'fr' ? (FR[en] || en)
+  : LANGUAGE === 'de' ? (de || DE[en] || en) : (EN ? en : es)
 
 const usageWindowLabel = (label, locale) => ['semanal', 'weekly'].includes(String(label).trim().toLowerCase())
   ? uiMessage(locale, 'usage.weekly') : label
@@ -1662,7 +2070,7 @@ const bus = {
   emit() {
     try {
       window.dispatchEvent(new CustomEvent('talk-desktop:state', { detail: {
-        live: this.live, stage: this.stage, micLevel: this.micLevel, remoteLevel: this.remoteLevel, muted: this.muted,
+        live: this.live, opening: this.opening, openingIssue: this.openingIssue, history: this.history, stage: this.stage, micLevel: this.micLevel, remoteLevel: this.remoteLevel, muted: this.muted,
         widget: this.widget, err: this.err, bands: this.bands, remBands: this.remBands,
         transcriptRev: this.transcriptRev, spkUser: this.spkUser, spkBot: this.spkBot
       } }))
@@ -1675,7 +2083,6 @@ const bus = {
 
 let transcript = []
 const _userTurns = new Map()
-let liveAudioMs = 0
 let _localCall = null
 let _bumpTimer = null
 function _bumpTranscript() {
@@ -1716,11 +2123,11 @@ function _sealUserTranscript() {
   if (!last) return
   last.done = true
 }
-function _rememberUserTurn(turn, now = Date.now()) {
+function _rememberUserTurn(turn, now = Date.now(), limit = 600) {
   if (typeof turn.id !== 'string' || !turn.id) return
   _userTurns.delete(turn.id)
   const text = typeof turn.transcript === 'string' ? turn.transcript.trim() : ''
-  if (!text || text.length > 600) return
+  if (!text || text.length > limit) return
   _userTurns.set(turn.id, {text, at: now})
   if (_userTurns.size > 8) _userTurns.delete(_userTurns.keys().next().value)
 }
@@ -1806,7 +2213,8 @@ function bindVoiceRest(profile, scope) {
   const paths = new Set(['/session', '/tool', '/voice/usage/report', '/codexlive/session', '/codexlive/stop', '/codexlive/interrupt'])
   const rest = (suffix, { method, body, timeoutMs }) => {
     if (!isCurrent()) throw voiceRouteError()
-    const read = suffix === '/status' || suffix === '/v1/capabilities' || suffix === '/v1/capabilities?refresh=true' || suffix === preferencePath
+    const read = suffix === '/status' || suffix === '/voice/usage' || suffix === '/codex/usage' ||
+      suffix === '/v1/capabilities' || suffix === '/v1/capabilities?refresh=true' || suffix === preferencePath
     const allowed = (read && method === 'GET' && body === undefined) ||
       (suffix === PREFERENCES && method === 'PUT' && body) || (method === 'POST' && paths.has(suffix))
     if (!allowed) throw new Error('Unsupported voice route')
@@ -1851,7 +2259,7 @@ function listenVoiceRouting(fn) {
 const fenceImplicitVoiceRoute = endpoint => endpoint.connectionId === null
   ? listenVoiceRouting(() => { if (!endpoint.isCurrent()) endpoint.revoke() }) : () => {}
 
-function captureCall(profile, endpoint = null) {
+function captureCall(profile, endpoint = null, reviewRoute = null) {
   const state = host?.state ?? {}
   const get = atom => typeof atom?.get === 'function' ? atom.get() : atom
   const activeProfile = () => String(get(state.profile) || 'default')
@@ -1867,30 +2275,52 @@ function captureCall(profile, endpoint = null) {
   const localChat = focused?.connectionId === null && get(state.connectionId) === null
   const call = {
     chat: null, rest: endpoint?.rest, closed: false, handoff: 'client', delegating: null, busy: false, uiLocale: 'en',
-    queue: [], lastAppendedId: '', cancelDelegation: null,
+    queue: [], delegationIds: new Set(), statusTurns: new Set(), lastAppendedId: '', cancelDelegation: null,
+    currentTurn: null, finishedTurns: new Set(), requestedTurns: new Set(), pendingTurns: new Map(),
+    workDisabled: Symbol('chat-work-disabled'), work: null,
+    atOrigin: () => {
+      const owner = get(state.focusedSessionOwner)
+      return !!sid && String(get(state.focusedSessionId ?? state.activeSessionId) || '') === sid &&
+        (scopedChat || localChat
+          ? owner?.connectionId === focused.connectionId && owner?.profile === chatProfile
+          : !owner && activeConnection() === connection && activeProfile() === gatewayProfile &&
+            (get(state.focusedSessionProfile) || gatewayProfile) === chatProfile)
+    },
+  }
+  // Check at the point of dispatch, including after route lookup and on a legacy retry.
+  const requireChatWork = () => {
+    if (call.delegating?.enabled && !call.delegating.enabled()) throw call.workDisabled
   }
   if (!sid || (state.focusedSessionOwner && !scopedChat && !localChat) || chatConnection !== (endpoint?.connection ?? connection) ||
       chatProfile !== (endpoint?.profile ?? (profile || gatewayProfile))) return call
   if (scopedChat && typeof host.profileRoutes === 'function' && typeof host.requestProfile === 'function') {
-    let routes
-    try { routes = host.profileRoutes() } catch { return call }
-    const route = Promise.resolve(routes).then(routes => {
-      const matches = routes.filter(r => r.connectionId === chatConnection && r.profile === chatProfile)
-      return matches.length === 1 ? matches[0] : null
-    }).catch(() => null)
+    let route
+    if (!reviewRoute) {
+      let routes
+      try { routes = host.profileRoutes() } catch { return call }
+      route = Promise.resolve(routes).then(routes => {
+        const matches = routes.filter(r => r.connectionId === chatConnection && r.profile === chatProfile)
+        return matches.length === 1 ? matches[0] : null
+      }).catch(() => null)
+    }
     const request = async (...args) => {
-      const ownerRoute = await route
-      if (call.closed || !ownerRoute) throw new Error(tr('El gateway del chat original no está disponible', 'The original chat gateway is unavailable'))
+      const attempt = call.delegating
+      const check = args[0] === 'prompt.receipt' ? call.work?.check : null
+      const ownerRoute = reviewRoute ? await reviewedRoute(endpoint, reviewRoute) : await route
+      if (call.closed || attempt !== call.delegating || !ownerRoute) throw new Error(tr('El gateway del chat original no está disponible', 'The original chat gateway is unavailable'))
+      if (check && (check !== call.work?.check || !check.enabled())) throw call.workDisabled
+      requireChatWork()
       return host.requestProfile(ownerRoute, ...args)
     }
     call.chat = { sid, profile: chatProfile, connection: chatConnection, request }
-  } else if (gateway && chatConnection === connection && chatProfile === gatewayProfile) {
+  } else if (!reviewRoute && gateway && chatConnection === connection && chatProfile === gatewayProfile) {
     const request = (...args) => {
       // A shared socket can change profile without reconnecting. Never fall
       // back to the SDK's dynamic request when a pinned route is unavailable.
-      if (connection !== activeConnection() || gatewayProfile !== activeProfile() || gateway !== host.getGateway()) {
+      if (call.closed || connection !== activeConnection() || gatewayProfile !== activeProfile() || gateway !== host.getGateway()) {
         throw new Error(tr('El gateway del chat original no está disponible', 'The original chat gateway is unavailable'))
       }
+      requireChatWork()
       return gateway.request(...args)
     }
     call.chat = { sid, profile: chatProfile, connection: chatConnection, request }
@@ -1900,45 +2330,132 @@ function captureCall(profile, endpoint = null) {
 
 // Voz → Chat: envía la petición al chat ENFOCADO (el agente real responde ahí,
 // streaming visible en la ventana) y devuelve el texto de la respuesta para leerlo.
-const _voiceNote = () => LANGUAGE === 'de' ? '[Stimme] Antworte kurz und natürlich in der Sprache des Nutzers, damit die Antwort vorgelesen werden kann (2–4 Sätze, kein Markdown und keine Listen). Der Text ist diktiert und kann Fehler enthalten; folge der zuletzt geäußerten Absicht. Behaupte nicht, etwas sei erledigt, bevor es tatsächlich erledigt ist.\n\n' : (EN
+const _voiceNote = () => LANGUAGE === 'fr'
+  ? '[voix] Réponds brièvement et naturellement dans la langue de ton interlocuteur, en deux à quatre phrases faciles à lire à voix haute, sans Markdown ni liste. La dictée peut contenir des erreurs. Tiens compte de la dernière intention exprimée. Ne dis pas qu’une action est faite avant de l’avoir réalisée.\n\n'
+  : LANGUAGE === 'de' ? '[Stimme] Antworte kurz und natürlich in der Sprache des Nutzers, damit die Antwort vorgelesen werden kann (2–4 Sätze, kein Markdown und keine Listen). Der Text ist diktiert und kann Fehler enthalten; folge der zuletzt geäußerten Absicht. Behaupte nicht, etwas sei erledigt, bevor es tatsächlich erledigt ist.\n\n' : (EN
   ? '[voice] Reply briefly and naturally in the user’s language so it can be READ ALOUD (2-4 sentences, no markdown or lists). The text is dictated and may contain errors, use the latest intent. Do not claim something is done before it actually is.\n\n'
   : '[voz] Responde breve y natural en el idioma del usuario para LEER EN VOZ ALTA (2-4 frases, sin markdown ni listas). El texto es dictado y puede tener errores; usa la última intención. No afirmes que algo quedó hecho antes de hacerlo.\n\n')
 
 const _isUnknownParamError = e => {
   const code = e && (e.code != null ? e.code : (e.data || {}).code)
   const msg = String((e && (e.message || e)) || '')
-  return code === 4000 || /\b4000\b|extra|not permitted|unexpected|unknown (param|field|key)|surface/i.test(msg)
+  // A transport failure may hide a successful admission. Only a schema refusal is safe to retry.
+  return code === 4000 && /^Invalid params:\s*surface:\s*Extra inputs are not permitted\.?$/i.test(msg.trim())
 }
 
-async function delegateToChat(text, voiceContext, call, onNotice) {
+// Keep only the last verified step on this call. No tool arguments, chat
+// text or gateway identifiers leave the call through the UI state bus.
+function workRefused(call, key) {
+  // Refusing a queued request must not relabel an unrelated active request.
+  if (call.closed || call.delegating) return
+  call.work?.check?.cancel()
+  call.work = {}
+  showWork(call, key)
+}
+
+function showWork(call, key, announce = false) {
+  if (call.closed || call.work?.key === key) return
+  call.work.key = key
+  if (announce) pushTranscript('tool', uiMessage(call.uiLocale, key))
+  call.onWork?.()
+}
+
+// A status question must not sit in the work queue or re-run a command.
+// Match whole questions only, never the start of a longer instruction.
+function isWorkQuestion(text) {
+  const q = text.normalize('NFKC').toLowerCase().replace(/’/g, "'")
+    .replace(/[¿?¡!.,;:…]+/g, ' ').trim().replace(/\s+/g, ' ')
+  return /^(?:(?:alors|du coup) )?(?:(?:tu en|t'en) es où(?: là)?|où en es tu|où en es-tu|ça (?:en est où|avance)|tu (?:travailles|es) (?:toujours|encore)(?: dessus)?|tu es dessus|c'est (?:fini|terminé))$/.test(q) ||
+    /^(?:how's it going with the task|any (?:progress|updates)|are you still working(?: on it)?|what's the status|wie weit bist du|wie ist der stand|cómo va la tarea|cómo vas)$/.test(q)
+}
+
+function receiptStep(receipt) {
+  switch (receipt.status) {
+    case 'queued': return 'handoff.waiting'
+    case 'started': return 'handoff.working'
+    case 'unknown': return 'handoff.unknown'
+    case 'terminal':
+      if (['cancelled','interrupted'].includes(receipt.outcome)) return 'handoff.interrupted'
+      if (['failed','error'].includes(receipt.outcome)) return 'handoff.failed'
+      return 'handoff.ended'
+    case undefined: case null: case 'streaming': case 'steered': case 'redirected': return 'handoff.received'
+    default: return 'handoff.unconfirmed'
+  }
+}
+
+async function workReport(call, ctx) {
+  const work = call.work
+  if (!work) return uiMessage(LANGUAGE, 'handoff.none')
+  // Only canonical receipts have an opaque owner reference that we can
+  // compare. Older hosts use the last matched event, not general chat busy.
+  const { admission, owner, key } = work
+  const finished = ['handoff.ended', 'handoff.failed', 'handoff.interrupted', 'handoff.answered', 'handoff.noText']
+  if (admission && owner && !finished.includes(key) && !work.check && !call.closed &&
+      ctx.storage.get(KEY_CHAT) !== '0') {
+    let timer, cancel
+    const deadline = new Promise(resolve => { cancel = resolve; timer = setTimeout(resolve, 2000) })
+    const check = work.check = {cancel, enabled: () => ctx.storage.get(KEY_CHAT) !== '0'}
+    try {
+      const {sid, request} = call.chat
+      const receipt = await Promise.race([
+        request('prompt.receipt', {session_id:sid, admission_id:admission, include_result:false}), deadline,
+      ])
+      if (!call.closed && call.work === work && work.key === key && check.enabled() &&
+          receipt?.admission_id === admission && receipt.ref?.session_id === sid &&
+          receipt.ref?.profile_id === owner && ['queued','started','terminal','unknown'].includes(receipt.status)) {
+        const step = receiptStep(receipt)
+        const older = (key === 'handoff.toolStarted' && step === 'handoff.working') ||
+          (step === 'handoff.waiting' && ['handoff.working','handoff.toolStarted'].includes(key))
+        if (!older) showWork(call, step, true)
+      }
+    } catch { /* Report the last observed step only. Never retry a submission. */ }
+    finally { clearTimeout(timer); work.check = null }
+  }
+  if (call.closed) return ''
+  if (ctx.storage.get(KEY_CHAT) === '0') return uiMessage(LANGUAGE, 'handoff.disabled')
+  const latest = call.work === work ? work.key : 'handoff.unknown'
+  return uiMessage(LANGUAGE, latest) + (call.queue.length ? ' ' + uiMessage(LANGUAGE, 'handoff.queueCount', {count:call.queue.length}) : '')
+}
+
+async function delegateToChat(text, voiceContext, call, onNotice, ctx) {
   const req = String(text || '').trim()
   if (!req) {
     onNotice?.('handoff.sendFailed')
     return tr('Petición vacía.', 'Empty request.')
   }
   if (call.closed) return ''
-  if (call.delegating && call.delegating.text === req && Date.now() - call.delegating.at < 30000) {
-    onNotice?.('handoff.working')
-    return tr('Esa petición ya está en curso en el chat; espera su respuesta.', 'That request is already in progress in the chat; wait for its response.')
+  if (call.delegating) {
+    // Never replace another pending admission or announce that it is running.
+    onNotice?.('handoff.unconfirmed')
+    return uiMessage(LANGUAGE, 'handoff.unconfirmed')
+  }
+  call.work?.check?.cancel()
+  const work = call.work = {}
+  const fail = (key, text) => {
+    showWork(call, key)
+    onNotice?.(key)
+    return text ?? uiMessage(LANGUAGE, key)
   }
   if (!call.chat) {
-    onNotice?.('handoff.noChat')
-    return tr('La llamada no está vinculada al chat de ese agente. Abre el chat correcto y reinicia la llamada.', 'This call is not bound to that agent’s chat. Open the correct chat and restart the call.')
+    return fail('handoff.noChat', tr('La llamada no está vinculada al chat de ese agente. Abre el chat correcto y reinicia la llamada.', 'This call is not bound to that agent’s chat. Open the correct chat and restart the call.'))
   }
   const { sid, profile, connection, request } = call.chat
-  call.delegating = { text: req, at: Date.now() }
-  pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.working'))
-  let acc = ''
+  call.delegating = { enabled: () => !ctx || ctx.storage.get(KEY_CHAT) !== '0' }
+  showWork(call, 'handoff.sending', true)
   let settled = false
   let finalText = ''
-  let errText = ''
+  let failure = null
   let admission
   let userRow
   let submitted = false
   const early = []
   const unsubs = []
   const unsubscribe = () => { for (const u of unsubs.splice(0)) { try { u() } catch {} } }
-  call.cancelDelegation = unsubscribe
+  let wake
+  const terminal = new Promise(resolve => { wake = resolve })
+  const expired = Symbol('admission-timeout')
+  const timer = setTimeout(() => wake(expired), 240000)
+  call.cancelDelegation = () => { work.check?.cancel(); unsubscribe(); wake() }
   try {
     try {
       if (host && typeof host.onEvent === 'function') {
@@ -1950,7 +2467,10 @@ async function delegateToChat(text, voiceContext, call, onNotice) {
           const persisted = ev.payload?.persisted_turn
           const matched = admission ? ev.admission_id === admission : ev.profile === profile && userRow != null &&
             (persisted?.user_row_id === userRow || persisted?.user_row_ids?.includes(userRow))
-          if (!settled && !call.closed && matched && (!ev.replayed || type === 'message.complete')) consume(ev)
+          if (settled || call.closed || !matched || (ev.replayed && type !== 'message.complete')) return
+          if (type !== 'message.complete' && type !== 'error' &&
+              ['handoff.ended','handoff.failed','handoff.interrupted'].includes(work.key)) return
+          consume(ev)
         }
         const listen = (type, consume) => host.onEvent(type, ev => {
           if (settled || !same(ev)) return
@@ -1960,17 +2480,29 @@ async function delegateToChat(text, voiceContext, call, onNotice) {
             early.push(() => accept(type, ev, consume))
           }
         })
+        const started = () => {
+          if (work.key !== 'handoff.toolStarted') showWork(call, 'handoff.working', true)
+        }
+        unsubs.push(listen('message.start', started))
+        unsubs.push(listen('tool.start', () => showWork(call, 'handoff.toolStarted', true)))
         unsubs.push(listen('message.delta', ev => {
           const piece = ev?.delta ?? ev?.payload?.delta ?? ev?.text
-          if (typeof piece === 'string') acc += piece
+          if (typeof piece === 'string' && piece) started()
         }))
         unsubs.push(listen('message.complete', ev => {
           settled = true
-          finalText = evText(ev)
+          // A nested answer cannot override a failure on the outer event (or vice versa).
+          const parts = ev.payload ? [ev, ev.payload] : [ev]
+          if (['handoff.failed','handoff.interrupted'].includes(work.key)) failure = work.key
+          else if (parts.some(p => p.status === 'interrupted' || p.paused || p.partial)) failure = 'handoff.interrupted'
+          else if (parts.some(p => p.error || p.failure_reason || (p.status && p.status !== 'complete'))) failure = 'handoff.failed'
+          else finalText = evText(ev)
+          wake()
         }))
-        unsubs.push(listen('error', ev => {
+        unsubs.push(listen('error', () => {
           settled = true
-          errText = tr('Error del agente: ', 'Agent error: ') + String((ev && (ev.message || ev.error || (ev.payload || {}).message)) || tr('desconocido', 'unknown'))
+          failure = 'handoff.failed'
+          wake()
         }))
       }
       // Hosts con superficie voice-live agregan su propia nota de voz SOLO al input del modelo:
@@ -1978,37 +2510,48 @@ async function delegateToChat(text, voiceContext, call, onNotice) {
       // extra=forbid) y ahí caemos al prefijo de siempre.
       let receipt
       try {
-        receipt = await request('prompt.submit', { session_id: sid, text: req, surface: 'voice-live', ...(voiceContext ? { voice_context: voiceContext } : {}) })
+        receipt = await Promise.race([request('prompt.submit', { session_id: sid, text: req, surface: 'voice-live', ...(voiceContext ? { voice_context: voiceContext } : {}) }), terminal])
       } catch (e) {
-        if (!_isUnknownParamError(e)) throw e
+        if (voiceContext || !_isUnknownParamError(e)) throw e
         if (call.closed) return ''
         early.length = 0
-        receipt = await request('prompt.submit', { session_id: sid, text: _voiceNote() + req })
+        receipt = await Promise.race([request('prompt.submit', { session_id: sid, text: _voiceNote() + req }), terminal])
       }
-      admission = receipt?.admission_id
-      userRow = receipt?.user_row_id
+      if (call.closed) return ''
+      if (receipt === expired) throw new Error('Unconfirmed admission')
+      admission = typeof receipt?.admission_id === 'string' && receipt.admission_id.trim() ? receipt.admission_id : null
+      userRow = Number.isSafeInteger(receipt?.user_row_id) && receipt.user_row_id > 0 ? receipt.user_row_id : null
+      if (receipt?.voice_stopped || receipt?.error || (receipt?.ref && receipt.ref.session_id !== sid)) {
+        return fail('handoff.unconfirmed')
+      }
       if (!admission && userRow == null) {
-        onNotice?.('handoff.unverified')
-        return tr('Envié la petición al chat, pero este host no puede verificar el resultado de este turno.', 'The request was sent to the chat, but this host cannot verify the result for this turn.')
+        if (!['streaming','queued','steered','redirected'].includes(receipt?.status)) return fail('handoff.unconfirmed')
+        return fail('handoff.unverified', tr('Envié la petición al chat, pero este host no puede verificar el resultado de este turno.', 'The request was sent to the chat, but this host cannot verify the result for this turn.'))
       }
+      const step = receiptStep(receipt)
+      if (step === 'handoff.unconfirmed') return fail(step)
+      work.admission = admission
+      work.owner = receipt.ref?.profile_id
+      if (['handoff.failed','handoff.interrupted','handoff.unknown'].includes(step)) return fail(step)
+      showWork(call, step, true)
       submitted = true
       for (const event of early.splice(0)) event()
     } catch (e) {
-      onNotice?.('handoff.sendFailed')
-      return tr('No se pudo enviar al chat: ', 'Could not send to the chat: ') + String((e && e.message) || e || 'error')
+      return fail(e === call.workDisabled ? 'handoff.disabled' : 'handoff.unconfirmed')
     }
-    const t0 = Date.now()
-    while (!call.closed && !settled && Date.now() - t0 < 240000) await sleep(300)
+    if (!settled && !call.closed) await terminal
     if (call.closed) return ''
-    if (!settled) {
-      onNotice?.('handoff.working')
-      return tr('El agente sigue trabajando en el chat; avísale al usuario que la respuesta aparecerá ahí en un momento.', 'The agent is still working in the chat; tell the user the response will appear there shortly.')
-    }
-    const out = (errText || finalText || acc).trim()
-    if (errText) onNotice?.('handoff.failed')
-    else if (!out) onNotice?.('handoff.noText')
-    return out || tr('El agente terminó sin texto visible.', 'The agent finished without visible text.')
+    if (!settled) return fail(['handoff.ended','handoff.failed','handoff.interrupted'].includes(work.key)
+      ? work.key : 'handoff.unknown')
+    if (failure) return fail(failure)
+    // Streamed drafts alone are not a verified final response.
+    const out = finalText.trim()
+    if (!out) return fail('handoff.noText', tr('El agente terminó sin texto visible.', 'The agent finished without visible text.'))
+    showWork(call, 'handoff.answered')
+    return out
   } finally {
+    if (timer != null) clearTimeout(timer)
+    work.check?.cancel()
     call.delegating = null
     call.cancelDelegation = null
     unsubscribe()
@@ -2021,12 +2564,16 @@ async function runVoiceTool(ctx, callId, name, args, dc, call) {
   let output = ''
   let notice = null
   if (name === 'send_to_chat') {
-    // ack hablado: confirmación breve mientras el chat trabaja
-    try {
-      dc.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: tr('[El agente real YA está trabajando en el chat del usuario con esta petición. Ahora dile al usuario UNA sola frase muy breve (máximo 8 palabras) en SU idioma confirmando que lo estás gestionando; no des resultados aún.]', '[The real agent is ALREADY working on this request in the user’s chat. Now say ONE very short sentence (at most 8 words) in THEIR language confirming that you are handling it; do not give any results yet.]', '[Der eigentliche Agent bearbeitet diese Anfrage BEREITS im Chat. Sage jetzt EINEN sehr kurzen Satz (höchstens 8 Wörter) in der Sprache des Nutzers, dass du dich darum kümmerst. Nenne noch keine Ergebnisse.]') }] } }))
-      dc.send(JSON.stringify({ type: 'response.create' }))
-    } catch {}
-    output = (await delegateToChat(String((args && (args.request || args.text)) || ''), '', call, key => { notice = key })).slice(0, 4000)
+    const request = String(args?.request || args?.text || '').trim()
+    if (ctx.storage.get(KEY_CHAT) === '0') {
+      notice = 'handoff.disabled'
+      workRefused(call, notice)
+      output = uiMessage(LANGUAGE, notice)
+    } else if (isWorkQuestion(request)) {
+      output = await workReport(call, ctx)
+    } else {
+      output = (await delegateToChat(request, '', call, key => { notice = key }, ctx)).slice(0, 4000)
+    }
   } else {
     try {
       const r = await call.rest('/tool', { method: 'POST', body: { language: LANGUAGE, name: name, arguments: args || {} }, timeoutMs: 125000 })
@@ -2052,6 +2599,9 @@ function _isJunkDelegation(t) {
   const s = String(t || '').trim()
   if (!s) return true
   if (s.length > 90) return false
+  // Match a whole acknowledgement, never a prefix such as “merci, vérifie…”.
+  const phrase = s.normalize('NFKC').toLowerCase().replace(/’/g, "'").replace(/[?!.,;:…]+/g, ' ').trim().replace(/\s+/g, ' ')
+  if (/^(?:merci(?: beaucoup)?|d'accord|oui|non|bonjour|salut|tu m'entends|vous m'entendez|tu es là|ça marche|(?:h[mu]+\s*){1,3})$/.test(phrase)) return true
   const toks = s.toLowerCase().replace(/[¿?¡!.,;:…()"'«»]/g, ' ').split(/\s+/).filter(Boolean)
   if (!toks.length) return true
   const fill = new Set(['hola', 'hello', 'hey', 'dale', 'ya', 'bueno', 'bien', 'si', 'sí', 'no', 'nope', 'aló', 'alo', 'holi', 'eh', 'emm', 'mmm', 'ah', 'ahá', 'ajá', 'aja', 'ok', 'okay', 'listo', 'perfecto', 'gracias', 'thanks', 'eso', 'mismo', 'y', 'qué', 'que', 'pasó', 'paso', 'final', 'me', 'escuchas', 'estás', 'estas', 'ahí', 'ahi', 'verá', 'vera', 'oye', 'pues', 'onda', 'po'])
@@ -2072,7 +2622,7 @@ function _plainForVoice(t, omittedCode = tr('(bloque de código omitido)', '(cod
 
 function _delegationVoiceContext(request, turnId, now = Date.now()) {
   const original = _delegationTurnText(turnId, now)
-  if (!original) return ''
+  if (!original || original.length > 600) return ''
   const normalize = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   const spoken = normalize(original)
   const tail = normalize(request)
@@ -2101,22 +2651,152 @@ function _delegRespond(dc, itemId, text, channel) {
 
 function _chatWorkAllowed(ctx, dc, itemId, call) {
   if ((ctx.storage.get(KEY_CHAT) || '1') !== '0') return true
+  workRefused(call, 'handoff.disabled')
   pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.disabled'))
   _delegRespond(dc, itemId, tr('No puedo ejecutar tareas: "Trabajar en el chat" está desactivado. Pídele al usuario que lo active en la configuración del micrófono.', 'I cannot run that: "Work in the chat" is disabled. Ask the user to enable it in the mic settings.'))
   return false
 }
 
+// Comparison only. Never submit the normalized string or a provider rewrite.
+function matchesSpeech(spoken, request) {
+  const normalize = s => s.normalize('NFC').toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/[¿¡!?…。，、！？]+/gu, ' ').replace(/[.,;:](?=\s|$)/gu, ' ').trim().replace(/\s+/gu, ' ')
+  const full = normalize(spoken), part = normalize(request)
+  if (!/[\p{L}\p{N}]/u.test(part)) return false
+  // V3 sometimes hands off only the final segment. Require a substantial,
+  // word-aligned suffix of this exact turn, never of the latest UI bubble.
+  return full === part || (part.length >= 12 && part.includes(' ') && full.endsWith(' ' + part))
+}
+
+function eligibleSpeech(turn) {
+  return !turn.hidden && !turn.sensitive && !turn.cancelled && !turn.truncated && !turn.attachments &&
+    !turn.interrupted && !turn.incomplete && (!turn.status || turn.status === 'completed') &&
+    validVoiceId(turn.transcript) && turn.transcript.length <= 4096 &&
+    !unsafeExcerpt.test(turn.transcript) && !/[\ud800-\udfff]/u.test(turn.transcript)
+}
+
+// Only user events advance authority. Remember superseded IDs even if their
+// final never arrived; a delayed final or repeated creation cannot reopen them.
+function advanceUserTurn(call, id) {
+  if (call.finishedTurns.has(id)) return false
+  if (!validVoiceId(id)) id = null
+  if (!id || id !== call.currentTurn) {
+    if (call.currentTurn) {
+      call.finishedTurns.add(call.currentTurn)
+      _userTurns.delete(call.currentTurn)
+    }
+    call.currentTurn = id
+    call.reviewTask?.cancel()
+    for (const [other, pending] of call.pendingTurns) {
+      if (other === id) continue
+      call.finishedTurns.add(other)
+      pending.cancel()
+    }
+  }
+  return !!id
+}
+
+function clientDelegation(ctx, dc, call, itemId, turnId, req) {
+  const refuse = key => {
+    if (call.closed) return
+    workRefused(call, key)
+    pushTranscript('sys', uiMessage(call.uiLocale, key))
+    _delegRespond(dc, itemId, uiMessage(LANGUAGE, key))
+  }
+  if (!validVoiceId(turnId)) return refuse('handoff.unlinked')
+  if (call.requestedTurns.has(turnId)) {
+    // A replay must not overwrite progress or reset any deadline.
+    _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.duplicate'))
+    return
+  }
+  call.requestedTurns.add(turnId)
+  if (!req || req.length > 4096) return refuse('handoff.emptyRequest')
+  const resolve = () => {
+    if (turnId !== call.currentTurn) return refuse('handoff.expired')
+    if (call.resumed && !_chatWorkAllowed(ctx, dc, itemId, call)) return
+    const turn = _userTurns.get(turnId)
+    const context = call.resumed ? '' : _delegationVoiceContext(req, turnId)
+    _userTurns.delete(turnId)
+    if (!turn) return refuse('handoff.incomplete')
+    const age = Date.now() - turn.at
+    // Independent suffix context expires sooner. A proven progress question
+    // remains read-only even when its text is no longer usable for work.
+    const expired = call.resumed ? age > 12000 : age > 4500 && !call.statusTurns.has(turnId)
+    if (age < 0 || expired) return refuse('handoff.expired')
+    if (!call.atOrigin()) return refuse('handoff.noChat')
+    const spoken = turn.text
+    if (_isJunkDelegation(spoken)) return refuse('handoff.smallTalk')
+    if (isWorkQuestion(spoken) || isWorkQuestion(req)) {
+      return dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken)
+    }
+    const submit = () => dispatchDelegation(ctx, dc, call, itemId, turnId, spoken, spoken)
+    if (matchesSpeech(spoken, req)) {
+      return context ? dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken, context) : submit()
+    }
+    // For a rewrite, only an explicit click on the reviewed original can
+    // authorize work. A newer utterance, hang-up or timeout retires the button.
+    if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
+    const since = Date.now()
+    const finish = approved => {
+      if (call.reviewTask !== review) return
+      clearTimeout(timer)
+      call.reviewTask = null
+      call.onWork?.()
+      if (call.closed) return
+      if (!approved || turnId !== call.currentTurn || !call.atOrigin() || Date.now() < since || Date.now() - since >= 30000) {
+        return refuse('handoff.notConfirmed')
+      }
+      if (_chatWorkAllowed(ctx, dc, itemId, call)) submit()
+    }
+    const review = {id:itemId, text:spoken, send:()=>finish(true), cancel:()=>finish(false)}
+    const timer = setTimeout(review.cancel, 30000)
+    call.reviewTask = review
+    call.onWork?.()
+    pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.rewritten'))
+    _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.rewritten'))
+  }
+  if (call.finishedTurns.has(turnId)) return resolve()
+  if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
+  if (call.pendingTurns.size >= 8) return refuse('handoff.noFinal')
+  const since = Date.now()
+  const finish = (cancelled = false) => {
+    if (call.closed || !call.pendingTurns.delete(turnId)) return
+    clearTimeout(timer)
+    if (cancelled) return refuse('handoff.expired')
+    const elapsed = Date.now() - since
+    if (elapsed < 0 || elapsed >= 2500 || !call.finishedTurns.has(turnId)) return refuse('handoff.noFinal')
+    resolve()
+  }
+  const timer = setTimeout(finish, 2500)
+  call.pendingTurns.set(turnId, {timer, finish, cancel:()=>finish(true)})
+}
+
 function handleDelegation(ctx, msg, dc, call) {
   if (call.closed) return
   const item = (msg && msg.item) || {}
-  const itemId = String(item.id || '')
+  const itemId = item.id
+  if (typeof itemId !== 'string' || !itemId.trim() || call.delegationIds.has(itemId)) return
+  call.delegationIds.add(itemId)
   const turnId = item.user_bidi_turn_id
-  let req = ''
-  try {
-    if (Array.isArray(item.content)) req = item.content.map(c => (c && c.text) || '').join('')
-  } catch {}
-  req = String(req || '').trim()
-  if (!req) req = _delegationTurnText(turnId)
+  const req = Array.isArray(item.content) && item.content.every(c => typeof c?.text === 'string')
+    ? item.content.map(c => c.text).join('').trim() : ''
+  if (call.handoff !== 'server') return clientDelegation(ctx, dc, call, itemId, turnId, req)
+  dispatchDelegation(ctx, dc, call, itemId, turnId, req || _delegationTurnText(turnId), '')
+}
+
+function dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken, voiceContext = '') {
+  // A status-only turn is read-only even when the provider sends a suffix
+  // or rewrites it as the preceding command. Never queue that command.
+  if (call.handoff !== 'server' && (call.statusTurns?.has(turnId) || isWorkQuestion(spoken) || isWorkQuestion(req))) {
+    if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
+    workReport(call, ctx).then(report => {
+      if (call.closed) return
+      _delegRespond(dc, itemId, report, 'speakable')
+    }).catch(() => {
+      if (!call.closed) _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.unknown'), 'speakable')
+    })
+    return
+  }
   pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.request', {request: (req || '…').slice(0, 180)}))
   if (call.handoff === 'server') {
     pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.server'))
@@ -2124,15 +2804,15 @@ function handleDelegation(ctx, msg, dc, call) {
   }
   if (_isJunkDelegation(req)) {
     pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.smallTalk'))
-    _delegRespond(dc, itemId, tr('El usuario solo estaba conversando, no pidiendo trabajo. Responde tú breve y natural; si te estaba preguntando por algo en curso, dile que sigues en eso. No hay nada que ejecutar.', 'The user was just chatting, not asking for work. Reply briefly and naturally; if they were asking about something in progress, tell them you are still on it. Nothing to run.'))
+    _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.smallTalk'))
     return
   }
   if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
-  const voiceContext = _delegationVoiceContext(req, turnId)
   if (call.busy) {
     call.queue.push({ req, itemId, voiceContext, at: Date.now() })
     pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.queued', {request: req.slice(0, 100)}))
-    _delegRespond(dc, itemId, tr('Ya hay una tarea en curso. Dile al usuario que esta petición está en cola y se enviará al chat cuando le toque.', 'A task is already in progress. Tell the user this request is queued and will be sent to the chat when its turn comes.'))
+    call.onWork?.()
+    _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.localQueue'))
     return
   }
   _runDelegation(ctx, dc, itemId, req, voiceContext, call)
@@ -2143,17 +2823,19 @@ function _runDelegation(ctx, dc, itemId, req, voiceContext, call) {
   ;(async () => {
     let out = ''
     let notice = null
-    try { out = await delegateToChat(req, voiceContext, call, key => { notice = key }) } catch (e) { out = '' }
+    try { out = await delegateToChat(req, voiceContext, call, key => { notice = key }, ctx) }
+    catch { workRefused(call, 'handoff.unknown') }
     if (call.closed) return
     out = String(out || '').trim()
-    const status = !call.chat ? 'handoff.noChat' : notice || (!out ? 'handoff.failed' : null)
-    // Keep the model-facing text unchanged; only the transcript uses the interface locale.
-    const forVoice = _plainForVoice(out || tr('La tarea no pudo completarse en el chat.', 'The task could not be completed in the chat.'))
-    if (status) pushTranscript('sys', uiMessage(call.uiLocale, status))
-    else {
-      const result = _plainForVoice(out, uiMessage(call.uiLocale, 'handoff.codeOmitted')).slice(0, 160)
-      pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.result', {result}))
+    const status = !call.chat ? 'handoff.noChat' : notice || (!out ? 'handoff.unknown' : null)
+    if (status) {
+      pushTranscript('sys', uiMessage(call.uiLocale, status))
+      _delegRespond(dc, itemId, uiMessage(LANGUAGE, status), 'speakable')
+      return
     }
+    const forVoice = _plainForVoice(out)
+    const result = _plainForVoice(out, uiMessage(call.uiLocale, 'handoff.codeOmitted')).slice(0, 160)
+    pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.result', {result}))
     _delegRespond(dc, itemId, tr('Resultado de la tarea (respóndele al usuario con esto, breve y natural): ', 'Task result (answer the user with this, briefly and naturally): ') + forVoice, 'speakable')
   })().catch(() => {}).then(() => {
     call.busy = false
@@ -2165,9 +2847,11 @@ function _runDelegation(ctx, dc, itemId, req, voiceContext, call) {
         _runDelegation(ctx, dc, q.itemId, q.req, q.voiceContext, call)
         return
       }
+      workRefused(call, 'handoff.stale')
       pushTranscript('sys', uiMessage(call.uiLocale, 'handoff.stale'))
-      _delegRespond(dc, q.itemId, tr('La tarea en cola quedó obsoleta y no se ejecutó. Dile al usuario que si todavía la quiere, la repita y la ejecutas al tiro.', 'The queued task went stale and was not run. Tell the user that if they still want it, to say it again and you will run it right away.'))
+      _delegRespond(dc, q.itemId, uiMessage(LANGUAGE, 'handoff.stale'))
     }
+    call.onWork?.()
   })
 }
 
@@ -2182,6 +2866,7 @@ function doBargeIn(buffer) {
   if (bus.muted) return  // con el mic silenciado no hay barge-in que hacer
   _lastBargeAt = now
   buffer.interrupted = true
+  _localCall?.remember?.({type:'output_audio_buffer.cleared'})
   const refs = _liveRefs
   const hadTurn = !!currentBotTurnId
   try {
@@ -2389,16 +3074,27 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
   if (t === 'turn.done') {
     const tu = msg.turn || {}
     if (tu.role === 'user') {
-      // Input transcript items have their own IDs. Only this event binds text to a user turn ID.
-      _rememberUserTurn(tu)
-      finalizeUser(tu.transcript || '')
+      if (call.handoff === 'server') _rememberUserTurn(tu)
+      else {
+        if (!advanceUserTurn(call, tu.id)) return
+        call.finishedTurns.add(tu.id)
+        if (eligibleSpeech(tu)) {
+          _rememberUserTurn(tu, Date.now(), 4096)
+          if (isWorkQuestion(tu.transcript)) call.statusTurns.add(tu.id)
+        }
+      }
+      finalizeUser(typeof tu.transcript === 'string' ? tu.transcript : '')
+      call.pendingTurns.get(tu.id)?.finish()
     }
     else if (tu.role === 'assistant') endBotTranscript(tu.transcript || '')
     return
   }
   if (t === 'turn.created') {
     const tu = msg.turn || {}
-    if (tu.role === 'user') _sealUserTranscript()
+    if (tu.role === 'user') {
+      if (call.handoff !== 'server') advanceUserTurn(call, tu.id)
+      _sealUserTranscript()
+    }
     if (tu.role === 'assistant') {
       _sealUserTranscript()
       if (tu.id) currentBotTurnId = String(tu.id)
@@ -2406,7 +3102,13 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
     return
   }
   if (t === 'turn.delta') return
-  if (t === 'session.usage.updated') { const au = msg.usage && msg.usage.audio_duration_ms; if (au) { try { liveAudioMs = Math.max(liveAudioMs || 0, Number(au) || 0) } catch {} } return }
+  if (t === 'session.usage.updated') {
+    // Cumulative snapshots may repeat or arrive out of order.
+    const raw = msg.usage?.audio_duration_ms
+    const ms = typeof raw === 'string' ? Number(raw) : raw
+    if (Number.isFinite(ms) && ms > 0 && ms <= Number.MAX_SAFE_INTEGER) call.audioMs = Math.max(call.audioMs || 0, ms)
+    return
+  }
   if (t === 'delegation.created') { handleDelegation(ctx, msg, dc, call); return }
   if (t === 'delegation.context.appended') {
     if (call.handoff === 'server') {
@@ -2434,13 +3136,13 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
   else if (t === 'conversation.item.input_audio_transcription.completed') finalizeUser(msg.transcript || '')
   else if (t === 'response.output_audio_transcript.delta') pushTranscript('bot', msg.delta || '')
   else if (t === 'response.output_audio_transcript.done') endBotTranscript(msg.transcript || '')
-  else if (t === 'response.function_call_arguments.done') {
+  else if (t === 'response.function_call_arguments.done' && !call.resumed) {
     let args = {}
     try { args = JSON.parse(msg.arguments || '{}') } catch {}
     try { runVoiceTool(ctx, msg.call_id, msg.name || 'tool', args, dc, call).catch(() => {}) } catch {}
   } else if (t === 'error') {
     const m = msg.error && (msg.error.message || msg.error.code)
-    if (m) pushTranscript('sys', uiMessage(call.uiLocale, 'call.error') + ': ' + String(m).slice(0, 160))
+    if (m) pushTranscript('sys', uiMessage(call.uiLocale, 'call.error') + (call.resumed ? '' : ': ' + String(m).slice(0, 160)))
   }
 }
 
@@ -2509,7 +3211,7 @@ async function confirmCodexOpening(endpoint, session, openingId, uiLocale) {
   const ack = await endpoint.rest('/codexlive/session', {
     method: 'POST', body: { openingId, threadId: session.threadId }, timeoutMs: 10000,
   })
-  if (!ack?.ok) throw new Error(uiMessage(uiLocale, 'call.expired'))
+  if (ack?.ok !== true) throw new Error(uiMessage(uiLocale, 'call.expired'))
 }
 
 const validVoiceId = id => typeof id === 'string' && id.trim().length > 0
@@ -2552,10 +3254,23 @@ async function readEligibleVoiceBots(endpoint) {
   return status.bots.filter(validVoiceProfile)
 }
 
-async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, outId, engine, uiLocale, log, onHandle }) {
+async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, outId, engine, uiLocale, log, onHandle, review, opening }) {
   if (_localCall) throw new Error(uiMessage(uiLocale, 'call.open'))
-  const call = _localCall = captureCall(endpoint.profile, endpoint)
+  const call = captureCall(endpoint.profile, endpoint, review?.route)
   call.uiLocale = uiLocale
+  call.onWork = () => bus.emit()
+  call.resumed = !!review
+  const requireReview = () => {
+    if (review && (!review.route || !review.valid() || engine !== 'codex' || call.chat?.sid !== review.runtime)) {
+      throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
+    }
+  }
+  const checkReviewRoute = async () => {
+    requireReview()
+    opening?.step('opening.history')
+    if (!await reviewedRoute(endpoint, review.route)) throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
+    requireReview()
+  }
   // `default` is a routing label, not a named identity in the request body.
   const bodyProfile = endpoint.confirmProfile ?? null
   const codex = engine === 'codex'
@@ -2574,9 +3289,34 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     // The output-buffer state belongs to the call, not the current media track.
     if (resetDisplay) bus.set({ remoteLevel: 0, remBands: [0, 0, 0, 0, 0, 0] })
   }
-  let openingId = null
-  let closed = false, startupPending = true
-  let connectedAt = 0
+  let openingId = null, nativeAbort = null
+  let closed = false, startupPending = true, opened = false
+  const completeOpening = () => {
+    if (closed || opened || (opening && !opening.current())) return
+    opening?.complete()
+    opened = !closed
+  }
+  let connectedAt = null, connectedMs = 0
+  const pauseMeter = () => {
+    if (connectedAt === null) return
+    connectedMs += performance.now() - connectedAt
+    connectedAt = null
+  }
+  const reportUsage = async () => {
+    try {
+      const result = await endpoint.rest('/voice/usage/report', { method: 'POST', timeoutMs: 8000, body: {
+        profile: endpoint.profile, reportId: openingId ?? crypto.randomUUID(),
+        durationMs: Math.round(connectedMs), audioMs: Math.round(call.audioMs || 0),
+      } })
+      if (result?.ok !== true) throw new Error()
+    } catch {
+      const message = uiMessage(uiLocale, 'usage.saveFailed')
+      try {
+        if (sdk.host?.notifyError) sdk.host.notifyError(message, 'GPT Live Voice')
+        else sdk.host?.notify?.({kind: 'error', message})
+      } catch {}
+    }
+  }
   const ctl = { close: null }
   // An older Electron bridge's null route may use the ambient gateway. Once
   // that context changes, it cannot be used even if the atoms return to A.
@@ -2593,8 +3333,21 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     if (closed) return
     closed = true
     call.closed = true
+    pauseMeter()
+    nativeAbort?.abort()
+    call.remember = null
+    call.work?.check?.cancel()
+    call.work = null
+    call.onWork = null
     call.outputBuffer = null
     call.queue = []
+    call.delegationIds?.clear()
+    call.statusTurns?.clear()
+    call.finishedTurns?.clear()
+    call.requestedTurns?.clear()
+    call.pendingTurns?.forEach(entry => clearTimeout(entry.timer))
+    call.pendingTurns?.clear()
+    call.reviewTask?.cancel()
     call.cancelDelegation?.()
     if (!startupPending) unlisten?.()
     if (bus.stage === 'connected') playChime('hangup')
@@ -2603,12 +3356,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     _userTurns.clear()
     try { for (const item of transcript) item.done = true } catch {}
     try { disposeLoop(meterLoop) } catch {}
-    try {
-      const durMs = connectedAt ? Date.now() - connectedAt : 0
-      if (durMs > 4000) {
-        endpoint.rest('/voice/usage/report', { method: 'POST', body: { durationMs: Math.round(durMs), audioMs: Math.round(liveAudioMs || 0) }, timeoutMs: 8000 }).catch(() => {})
-      }
-    } catch {}
+    if (connectedMs > 4000) void reportUsage()
     clearRemoteAudio()
     try { stream?.getTracks().forEach(t => { try { t.stop() } catch {} }) } catch {}
     stopCodexSession()
@@ -2617,36 +3365,48 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     try { audioCtx?.close().catch(() => {}) } catch {}
     if (_liveRefs?.pc === pc) _liveRefs = null
     _localCall = null
+    if (typeof window !== 'undefined' && window.__talkLiveHandle === handle) delete window.__talkLiveHandle
     currentBotTurnId = ''
-    bus.set({ live: false, stage: 'idle', micLevel: 0, remoteLevel: 0, remBands: [0, 0, 0, 0, 0, 0], spkBot: false, widget: false, muted: false })
+    bus.set({ live: false, history: null, stage: 'idle', micLevel: 0, remoteLevel: 0, remBands: [0, 0, 0, 0, 0, 0], spkBot: false, widget: false, muted: false })
   }
   const handle = {
-    close: () => { try { ctl.close() } catch {} },
+    close: () => { try { ctl.close() } finally { opening?.cancel() } },
     toggleMute: () => { try { return ctl.toggleMute() } catch {} return false },
   }
+  _localCall = call
+  call.owner = ctx
+  call.handle = handle
   try {
+    review?.onCancel(handle.close)
     onHandle?.(handle)
     if (closed) return handle
     clearTranscript()
-    liveAudioMs = 0
-    bus.set({ err: '', widget: true, stage: 'mint' })
+    bus.set({ err: '', widget: true, stage: 'mint', botName: '' })
     log('pidiendo sesión…')
+    requireReview()
     let sess, preference
     if (codex) {
       try { preference = await readVoicePreference(endpoint) }
       catch (error) { throw new Error(uiMessage(uiLocale, voicePreferenceMessageKey(error, 'read'))) }
       if (closed) return handle
       if (!endpoint.isCurrent()) throw voiceRouteError()
+      if (review && (preference.initialItemsVersion !== 1 || preference.ownerId !== review.ownerId ||
+          preference.revision !== review.revision)) throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
+      if (review) await checkReviewRoute()
+      if (closed) return handle
+      requireReview()
     } else {
       const nativeProfile = profileSelection === SENTINEL_HOST ? null : bodyProfile
       if (nativeProfile && !(await readEligibleVoiceBots(endpoint)).includes(nativeProfile)) {
         throw new Error(uiMessage(uiLocale, 'call.agentUnavailable'))
       }
       if (closed) return handle
+      opening?.step('opening.session')
       sess = await mintSession(endpoint, nativeProfile, scopedVoice, (ctx.storage.get(KEY_CHAT) || '1') !== '0', uiLocale)
       if (closed) return handle
       bus.botName = sess.botName || ''
     }
+    opening?.step('audio.microphone', 20000)
     log('abriendo micrófono…')
     const audioC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
     if (micId) audioC.deviceId = { exact: micId }
@@ -2654,7 +3414,12 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       stream = await navigator.mediaDevices.getUserMedia({ audio: audioC })
     } catch (e) {
       if (closed) return handle
+      requireReview()
       if (micId) {
+        if (review) await checkReviewRoute()
+        if (closed) return handle
+        requireReview()
+        opening?.step('audio.microphone', 20000)
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
           if (!closed) pushTranscript('sys', uiMessage(uiLocale, 'call.micFallback'))
@@ -2669,9 +3434,11 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       stream.getTracks().forEach(t => { try { t.stop() } catch {} })
       return handle
     }
+    requireReview()
     log('mic OK')
     bus.set({ live: true, stage: 'offering', micLevel: 0, remoteLevel: 0 })
 
+    opening?.step('settings.audio', 10000)
     audioCtx = new AudioContext()
     if (audioCtx.state === 'suspended') { try { await audioCtx.resume() } catch {} }
     if (closed) return handle
@@ -2681,6 +3448,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     audioCtx.createMediaStreamSource(stream).connect(analyserMic)
     analyserMic.connect(micMute); micMute.connect(audioCtx.destination)
 
+    opening?.step('opening.rtc', 15000)
     pc = new RTCPeerConnection()
     stream.getTracks().forEach(t => pc.addTrack(t, stream))
     _liveRefs = { pc, audioEl: null, rest: endpoint.rest }
@@ -2688,10 +3456,56 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     // canal de eventos: transcripción en vivo + llamadas a tools
     dc = pc.createDataChannel('oai-events')
     dc.onopen = () => log('canal de eventos abierto')
+    // The channel may deliver work before SDP/ACK and WebRTC have both
+    // succeeded. Refuse it, retaining only IDs so a late final or replay
+    // cannot revive it. Media, transcript and usage events still flow.
+    const earlyTurns = new Set(), earlyTools = new Map()
+    if (review?.grant) call.remember = spokenHistory(review.grant, call.finishedTurns, earlyTurns)
+    const refuseOpeningWork = () => {
+      const key = 'handoff.notConfirmed'
+      if (!call.work) workRefused(call, key)
+      pushTranscript('sys', uiMessage(uiLocale, key))
+      return uiMessage(LANGUAGE, key)
+    }
     dc.onmessage = ev => {
       if (closed) return
       let msg = null
       try { msg = JSON.parse(ev.data) } catch { return }
+      const type = msg?.type
+      if (!opened) {
+        if ((type === 'turn.created' || type === 'turn.done') && msg.turn?.role === 'user' &&
+            validVoiceId(msg.turn.id)) earlyTurns.add(msg.turn.id)
+        const partial = type === 'response.function_call_arguments.delta' ? msg.call_id
+          : type === 'response.output_item.added' && msg.item?.type === 'function_call' ? msg.item.call_id : null
+        if (validVoiceId(partial) && !earlyTools.has(partial)) earlyTools.set(partial, 'pending')
+      }
+      // Observe the original event once, before dispatch can retire a turn or
+      // refuse a handoff. Until both gates open, keep only IDs, never speech.
+      if (type) call.remember?.(msg, call.outputBuffer, opened)
+      if (type === 'delegation.created' && call.handoff !== 'server') {
+        const {id, user_bidi_turn_id: turnId} = msg.item || {}
+        if (!opened || earlyTurns.has(turnId)) {
+          if (validVoiceId(turnId)) earlyTurns.add(turnId)
+          if (!validVoiceId(id) || call.delegationIds.has(id)) return
+          call.delegationIds.add(id)
+          _delegRespond(dc, id, refuseOpeningWork())
+          return
+        }
+      }
+      if (type === 'response.function_call_arguments.done' && !call.resumed) {
+        if (!validVoiceId(msg.call_id)) return
+        const state = earlyTools.get(msg.call_id)
+        if (state === 'consumed') return
+        earlyTools.set(msg.call_id, 'consumed')
+        if (!opened || state === 'pending') {
+          const output = refuseOpeningWork()
+          try { dc.send(JSON.stringify({type:'conversation.item.create', item:{type:'function_call_output',
+            call_id:msg.call_id, output}})) } catch {}
+          return
+        }
+        // Codex V3 work goes through the turn-bound delegation path only.
+        if (codex) return
+      }
       handleRealtimeEvent(msg, dc, ctx, call)
     }
 
@@ -2755,10 +3569,16 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
 
     pc.onconnectionstatechange = () => {
       if (closed) return
+      if (pc.connectionState === 'connected') connectedAt ??= performance.now()
+      else pauseMeter()
       log('rtc: ' + pc.connectionState)
       bus.set({ stage: pc.connectionState })
-      if (pc.connectionState === 'connected') { playChime('connect'); if (!connectedAt) connectedAt = Date.now() }
+      if (pc.connectionState === 'connected') {
+        playChime('connect')
+        if (!startupPending) completeOpening()
+      }
       if (pc.connectionState === 'failed') {
+        if (opening?.current()) { opening.fail(uiMessage(uiLocale, 'call.disconnected')); return }
         try { ctl.close && ctl.close() } catch {}
         bus.set({ err: uiMessage(uiLocale, 'call.disconnected'), widget: true, stage: 'error', live: false, micLevel: 0, remoteLevel: 0 })
       }
@@ -2770,15 +3590,21 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     await pc.setLocalDescription(offer)
     if (closed) return handle
     if (codex) {
+      if (review) await checkReviewRoute()
+      if (closed) return handle
+      requireReview()
+      const initialItems = review?.items
+      opening?.step('opening.codex')
       openingId = crypto.randomUUID()
       let r2
       try {
         r2 = await endpoint.rest('/codexlive/session', {
           method: 'POST',
-          body: { language: LANGUAGE, ...(bodyProfile ? { profile: bodyProfile } : {}), offer: offer.sdp, openingId, preferenceRevision: preference.revision, preferenceOwnerId: preference.ownerId },
+          body: { language: LANGUAGE, ...(bodyProfile ? { profile: bodyProfile } : {}), offer: offer.sdp, openingId, preferenceRevision: preference.revision, preferenceOwnerId: preference.ownerId, ...(initialItems ? { initialItems } : {}) },
           timeoutMs: 120000,
         })
       } catch (error) {
+        if (review) throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
         const status = httpStatus(error)
         const code = voicePreferenceCode(error)
         if (status === 409 && code !== 'LIVE_BUSY' && !closed) {
@@ -2795,6 +3621,10 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
         return handle
       }
       if (!endpoint.isCurrent()) throw voiceRouteError()
+      requireReview()
+      if (review && ((initialItems ? r2?.initialItemCount !== initialItems.length : !!r2?.initialItemCount) || r2?.handoff !== 'client')) {
+        throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
+      }
       if (!r2 || !r2.answer) {
         throw new Error(uiMessage(uiLocale, 'call.noAnswer'))
       }
@@ -2804,6 +3634,11 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       if (r2.requestedVoiceId !== preference.desiredVoiceId) {
         throw new Error(uiMessage(uiLocale, 'call.noVoiceAck'))
       }
+      bus.botName = typeof r2.botName === 'string' ? r2.botName.trim() : ''
+      if (typeof r2.personaSubmitted === 'boolean' && bus.botName) {
+        const key = r2.personaSubmitted ? 'call.personaSent' : 'call.personaAbsent'
+        pushTranscript('sys', uiMessage(uiLocale, key, {name: bus.botName}))
+      }
       if (r2.requestedModel) pushTranscript('sys', uiMessage(uiLocale, 'call.requestedModel', {model: r2.requestedModel}))
       pushTranscript('sys', uiMessage(uiLocale, 'call.requestedVoice', {
         voice: preference.desiredVoiceId ?? uiMessage(uiLocale, 'preferences.default'),
@@ -2811,14 +3646,27 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       pushTranscript('sys', uiMessage(uiLocale, 'call.effectiveUnknown'))
       call.handoff = (r2.handoff === 'server') ? 'server' : 'client'
       if (_liveRefs?.pc === pc) _liveRefs.threadId = r2.threadId
-      bus.botName = r2.botName || bus.botName || ''
+      opening?.step('opening.rtc', 15000)
       await pc.setRemoteDescription({ type: 'answer', sdp: r2.answer })
       if (closed) return handle
+      requireReview()
+      opening?.step('opening.ack')
       await confirmCodexOpening(endpoint, r2, openingId, uiLocale)
+      if (closed) return handle
+      requireReview()
+      if (review?.grant) {
+        const history = initialItems ? 'continuity.sent' : review.status
+        bus.set({history})
+        pushTranscript('sys', uiMessage(uiLocale,history))
+      }
+      review = null
     } else {
+      opening?.step('opening.session')
+      if (typeof AbortController !== 'undefined') nativeAbort = new AbortController()
       const res = await fetch(sess.offerUrl + '?model=' + encodeURIComponent(sess.model), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + sess.clientSecret, 'Content-Type': 'application/sdp' },
+        ...(nativeAbort ? {signal:nativeAbort.signal} : {}),
         body: offer.sdp
       })
       if (!res.ok) {
@@ -2827,6 +3675,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       }
       const answer = await res.text()
       if (closed) return handle
+      opening?.step('opening.rtc', 15000)
       await pc.setRemoteDescription({ type: 'answer', sdp: answer })
     }
     if (closed) return handle
@@ -2913,6 +3762,9 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       }
     }
     meterLoop = makeLoop(tick, 24)
+    // The transport can connect before the gateway acknowledges the opening.
+    if (pc.connectionState === 'connected') completeOpening()
+    else opening?.step('opening.rtc', 15000)
 
     return handle
   } catch (error) {
@@ -2926,7 +3778,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
 }
 
 function useLiveState() {
-  const [s, setS] = useState(() => ({ live: bus.live, stage: bus.stage, micLevel: bus.micLevel, remoteLevel: bus.remoteLevel, widget: bus.widget, err: bus.err, transcriptRev: bus.transcriptRev, spkUser: bus.spkUser, spkBot: bus.spkBot, muted: bus.muted }))
+  const [s, setS] = useState(() => ({ live: bus.live, opening: bus.opening, openingIssue: bus.openingIssue, history: bus.history, stage: bus.stage, micLevel: bus.micLevel, remoteLevel: bus.remoteLevel, widget: bus.widget, err: bus.err, transcriptRev: bus.transcriptRev, spkUser: bus.spkUser, spkBot: bus.spkBot, muted: bus.muted }))
   useEffect(() => {
     const h = e => setS({ ...e.detail })
     window.addEventListener('talk-desktop:state', h)
@@ -3326,6 +4178,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
   const [, redraw] = useState(0)
   const [micId, setMicId] = useState(() => ctx.storage.get(KEY_MIC) || '')
   const [outId, setOutId] = useState(() => ctx.storage.get(KEY_OUT) || '')
+  const resume = useAutoChat(settings, uiLocale, true)
   const [chatWork, setChatWork] = useState(() => (ctx.storage.get(KEY_CHAT) || '1') !== '0')
   const [micTest, setMicTest] = useState({ phase: 'idle' })
   const micBarRef = useRef(null)
@@ -3379,7 +4232,9 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
 
   const changeRoute = (key, value) => {
     if (settings[key] === value) return
+    for (const key of autoChats.keys()) forgetChat(key)
     routing.invalidate()
+    settings.routeRevision = (settings.routeRevision || 0) + 1
     settings[key] = value
     if (key === 'profile') { setProfile(value); ctx.storage.set(KEY_PROFILE, value) }
     else { setEngine(value); ctx.storage.set(KEY_ENGINE, value) }
@@ -3511,7 +4366,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
 
   return jsxs('div', { style: { display: 'flex', flexDirection: 'column', width: '100%' }, children: [
     jsxs('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }, children: [
-      jsx('div', { style: { fontSize: 13, fontWeight: 700, color: 'var(--foreground, #18181b)' }, children: 'Live Voice' }),
+      jsx('div', { style: { fontSize: 13, fontWeight: 700, color: 'var(--foreground, #18181b)' }, children: 'GPT Live Voice' }),
       botStatus && jsx('div', {
         style: { fontSize: 10.5, fontWeight: 600, color: botStatus.error ? '#dc2626' : '#3b82f6' },
         children: msg(botStatus.error ? 'settings.noHost' : 'call.connected')
@@ -3617,6 +4472,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
       jsx('span', { style: { fontSize: 11.5, lineHeight: 1.3 }, children: msg('settings.workInChat') }),
       jsx(VoiceHelp, { locale: uiLocale, topic: msg('settings.workInChat'), text: msg('settings.workHelp') }),
     ] }),
+    codex && resume.control,
     jsx('div', { style: { ...label, marginTop: 6, marginBottom: 6, borderTop: '1px solid var(--ui-stroke-secondary, rgba(127,127,127,0.25))', paddingTop: 8 }, children: msg('settings.audio') }),
     jsxs('div', { style: field, children: [
       fieldLabel('audio.microphone', !devs.mics.some(d => d.label) ? msg('audio.devicesHelp') : null),
@@ -3655,32 +4511,45 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
         ] })
       ] })
     ] }),
-    jsx('div', { style: { borderTop: '1px solid var(--ui-stroke-secondary, rgba(127,127,127,0.25))', marginTop: 6, paddingTop: 8 }, children: jsx(CodexSection, { ctx, locale: uiLocale }) })
+    jsx('div', { style: { borderTop: '1px solid var(--ui-stroke-secondary, rgba(127,127,127,0.25))', marginTop: 6, paddingTop: 8 }, children: jsx(CodexSection, { ctx, locale: uiLocale, routing }) })
   ] })
 }
 
 // ── íconos ───────────────────────────────────────────────────────────────────
 
-function CodexSection({ ctx, locale }) {
+function CodexSection({ ctx, locale, routing }) {
   const msg = (key, params) => uiMessage(locale, key, params)
   const [st, setSt] = useState(null)
   const [busy, setBusy] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
   const [localMsg, setLocalMsg] = useState('')
-  const [usage, setUsage] = useState(null)
-  const [usageBusy, setUsageBusy] = useState(false)
-  const usageBusyRef = useRef(false)
-
+  const { scope, isCurrent } = routing
+  const [snapshot, setSnapshot] = useState(null)
+  const inFlight = useRef(null)
+  const usage = snapshot?.scope === scope ? snapshot : null
+  const usageBusy = !!usage?.busy
   const loadUsage = () => {
-    if (usageBusyRef.current) return
-    usageBusyRef.current = true
-    setUsageBusy(true)
-    const codexP = ctx.rest('/codex/usage', { timeoutMs: 30000 }).catch(e => ({ ok: false, error: String(e?.message || e).slice(0, 100) }))
-    const voiceP = ctx.rest('/voice/usage', { timeoutMs: 15000 }).catch(() => ({ ok: false }))
-    Promise.all([codexP, voiceP]).then(pair => {
-      const cx = pair[0] && typeof pair[0] === 'object' ? pair[0] : { ok: false }
-      setUsage(Object.assign({}, cx, { voice: pair[1] || null }))
-    }).finally(() => { usageBusyRef.current = false; setUsageBusy(false) })
+    if (!isCurrent(scope) || inFlight.current === scope) return
+    inFlight.current = scope
+    setSnapshot({scope, busy: true})
+    const read = async (path, timeoutMs) => {
+      try {
+        const result = await scope.endpoint.rest(path, {method: 'GET', timeoutMs})
+        if (result?.ok === true) return result
+      } catch {}
+      return {ok: false}
+    }
+    const update = patch => {
+      if (isCurrent(scope)) setSnapshot(prev => prev?.scope === scope ? {...prev, ...patch} : prev)
+    }
+    // Let the local meter paint without waiting for account metadata.
+    Promise.all([
+      read('/voice/usage', 15000).then(voice => update({voice})),
+      read('/codex/usage', 30000).then(({plan, windows}) => update({plan, windows})),
+    ]).finally(() => {
+      if (inFlight.current === scope) inFlight.current = null
+      update({busy: false})
+    })
   }
   const load = () => {
     ctx.rest('/codex/status', { timeoutMs: 20000 })
@@ -3794,19 +4663,20 @@ function CodexSection({ ctx, locale }) {
         ] })
       ] }),
     ] }),
-    (usage && usage.ok) && jsxs('div', { style: { marginBottom: 8 }, children: [
+    usage && jsxs('div', { style: { marginBottom: 8 }, children: [
+      usage.voice?.ok === false && jsx('div', {role: 'status', children: msg('usage.unavailable')}),
       (usage.voice && usage.voice.ok) && (function () {
         const v = usage.voice
-        const r5 = v.rolling5h || {}
-        const r5min = Number((r5.audioMinutes != null && r5.audioMinutes > 0) ? r5.audioMinutes : (r5.minutes || 0))
+        // An older API exposes only window totals; it cannot reconstruct mixed sessions.
+        const minutes = w => w?.estimatedMinutes ?? (w?.audioMinutes > 0 ? w.audioMinutes : w?.minutes ?? 0)
+        const format = new Intl.NumberFormat(locale, {maximumFractionDigits: 1})
+        const r5min = minutes(v.rolling5h)
         const cap = VOICE_CAP_MIN(usage.plan)
         const lo = cap ? cap[0] : 0
         const pct = lo ? Math.max(0, Math.min(100, Math.round(r5min / lo * 100))) : 0
         const color = pct >= 80 ? '#dc2626' : pct >= 50 ? '#ca8a04' : '#16a34a'
         const capTxt = cap ? ('~' + cap[0] + (cap[1] !== cap[0] ? '-' + cap[1] : '') + ' min') : ''
-        const used = r5min >= 1 ? new Intl.NumberFormat(locale, {maximumFractionDigits: 1}).format(r5min) + ' min' : Math.round(r5min * 60) + ' s'
-        const r24 = v.rolling24h || {}
-        const r24min = Math.round(Number(r24.audioMinutes > 0 ? r24.audioMinutes : (r24.minutes || 0)))
+        const used = r5min >= 1 ? format.format(r5min) + ' min' : Math.round(r5min * 60) + ' s'
         return jsxs('div', { style: { marginBottom: 8 }, children: [
           jsxs('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--ui-text-tertiary, #71717a)' }, children: [
             jsx('span', { children: msg('usage.rolling') }),
@@ -3815,8 +4685,8 @@ function CodexSection({ ctx, locale }) {
           cap && jsx('div', { style: { height: 4, borderRadius: 2, background: 'rgba(127,127,127,0.18)', marginTop: 2, overflow: 'hidden' }, children:
             jsx('div', { style: { height: 4, width: pct + '%', background: color } }) }),
           jsxs('div', { style: { fontSize: 10, color: 'var(--ui-text-tertiary, #71717a)', marginTop: 2, display: 'flex', justifyContent: 'space-between' }, children: [
-            jsx('span', { children: msg('usage.day', {minutes: r24min}) }),
-            jsx('span', { children: msg('usage.week', {calls: v.week?.sessions ?? 0, minutes: Math.round(v.week?.minutes ?? 0)}) })
+            jsx('span', { children: msg('usage.day', {minutes: format.format(minutes(v.rolling24h))}) }),
+            jsx('span', { children: msg('usage.week', {calls: v.week?.sessions ?? 0, minutes: format.format(minutes(v.week))}) })
           ] }),
           jsx('div', { style: { fontSize: 9.5, color: 'var(--ui-text-tertiary, #71717a)', marginTop: 1 }, children: msg('usage.measured') })
         ] })
@@ -3929,7 +4799,7 @@ function LivePanel({ locale }) {
     jsxs('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 14px 6px' }, children: [
       jsxs('div', { style: { display: 'flex', alignItems: 'center', minWidth: 0 }, children: [
         jsx('span', { style: { width: 7, height: 7, borderRadius: '50%', flexShrink: 0, marginRight: 7, background: dot } }),
-        jsx('div', { style: { fontSize: 12.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, children: bus.botName || 'Live Voice' })
+        jsx('div', { style: { fontSize: 12.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, children: bus.botName || 'GPT Live Voice' })
       ] }),
       jsx('div', { style: { fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', flexShrink: 0, color: s.err ? '#dc2626' : (s.spkBot ? '#7c3aed' : '#3b82f6') }, children: status })
     ] }),
@@ -3943,6 +4813,534 @@ function LivePanel({ locale }) {
   ] })
 }
 
+// These are display rows, not prompt messages. Rebuild only complete, plain-text
+// exchanges, newest first for budgeting and oldest first for the actual call.
+const unsafeExcerpt = /[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]|```|~~~|\[(?:image|attachment|file|audio|video)\b|(?:@image|media|data|file):|!\[|<\/?(?:think|reasoning|system|developer|tool|assistant|private|internal|memory-context)\b|-----BEGIN |\b(?:bearer\s+|sk-[\w-]{8,}|gh[pousr]_|github_pat_|AKIA[A-Z\d]{16}|eyJ[\w-]+\.[\w-]+\.|(?:api[ _-]?key|cl[ée] api|password|passwd|mot de passe|secret|token|authorization|cookie)\s*[:=])/i
+// Hermes stamps ordinary user turns with these two routing IDs. Accept only
+// this exact shape. The preview and call still receive role and text alone.
+const routingId = value => typeof value === 'string' && value.length === 36 &&
+  /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)
+function reviewMetadata(role, meta) {
+  if (meta == null) return true
+  if (typeof meta !== 'object' || Array.isArray(meta)) return false
+  // Hermes also stamps a numeric usage counter on some assistant rows.
+  if (role === 'assistant') return Object.keys(meta).length === 1 && Object.hasOwn(meta, 'reasoning_tokens') &&
+    Number.isSafeInteger(meta.reasoning_tokens) && meta.reasoning_tokens > 0
+  return role === 'user' && Object.keys(meta).length === 2 && Object.hasOwn(meta, 'gateway_input_owner') &&
+    Object.hasOwn(meta, 'submission_id') && routingId(meta.gateway_input_owner) && routingId(meta.submission_id)
+}
+
+// The gateway counts stored rows, including calls that vanish during display
+// projection. Re-read a bounded latest snapshot if needed; never join pages.
+const REVIEW_ROW_LIMIT = 256
+function reviewRows(page, stored, limit, tail) {
+  if (page?.session_id !== stored || page.reset !== true || page.subagent_id != null || page.child_session_id != null ||
+      page.running || page.available === false || !Array.isArray(page.rows) || page.rows.length > limit + 64) return null
+  const rows = page.rows
+  if (tail) {
+    const offset = rows.length - tail.length
+    if (offset < 0 || !tail.every((old, i) => {
+      const row = rows[offset + i]
+      return old && row && old.row_kind === row.row_kind && old.role === row.role && old.row_id === row.row_id &&
+        old.tool_call_id === row.tool_call_id && old.text === row.text
+    })) return null
+  }
+  return rows
+}
+
+function reviewExchanges(rows, count, automatic = false) {
+  const ready = row => row?.row_kind === 'message' && !row.truncated && !row.hidden && !row.sensitive &&
+    !row.display_kind && reviewMetadata(row.role, row.display_metadata) && !row.attachments && !row.tool_calls &&
+    !row.incomplete && !row.streaming && !row.interrupted && (!row.status || row.status === 'completed')
+  const identified = row => Number.isSafeInteger(row.row_id) && row.row_id > 0 && !row.content && !row.tool_call_id
+  const visible = (row, role) => ready(row) && row.role === role && identified(row) &&
+    typeof row.text === 'string' && row.text.length <= (automatic ? 32768 : 4096) && row.text.trim() &&
+    !/[\ud800-\udfff]/u.test(row.text) && !unsafeExcerpt.test(row.text)
+  const seen = new Set()
+  for (const row of rows) {
+    if (row?.row_id == null) continue
+    if (seen.has(row.row_id)) return null
+    seen.add(row.row_id)
+  }
+  // Only native tool results and empty assistant detail rows immediately
+  // before a tool may intervene. Never skip a second answer or a boundary.
+  const technical = (row, next) => ready(row) && (row.role === 'tool'
+    ? validVoiceId(row.tool_call_id) && validVoiceId(row.name) && row.text == null
+    : row.role === 'assistant' && identified(row) && row.text === '' && next?.role === 'tool' &&
+      (row.reasoning || row.reasoning_content || row.reasoning_details || row.codex_reasoning_items || row.codex_message_items))
+  const encoder = new TextEncoder(), pairs = []
+  let remaining = 4096, omitted = false, latestIncluded = false, end = rows.length
+  for (let i = end - 1; i >= 0 && count > 0; i--) {
+    if (rows[i]?.role !== 'user') continue
+    const user = rows[i], reply = rows[end - 1]
+    const middle = rows.slice(i + 1, end - 1)
+    end = i
+    count-- // An unsuitable latest turn must not silently select an older one.
+    if (!visible(user, 'user') || !visible(reply, 'assistant') ||
+        !middle.every((row, j) => technical(row, middle[j + 1]))) {
+      omitted = true
+      continue
+    }
+    if (automatic) {
+      // Validate the entire source before taking any excerpt, including both omitted ends.
+      const at = Number.isFinite(reply.timestamp) ? reply.timestamp * 1000 : 0
+      pairs.unshift({at, question: user.text, answer: reply.text})
+      continue
+    }
+    const size = encoder.encode(user.text).length + encoder.encode(reply.text).length
+    if (size > remaining) { omitted = true; continue }
+    if (reply === rows.at(-1)) latestIncluded = true
+    remaining -= size
+    pairs.unshift([{ role: 'user', text: user.text }, { role: 'assistant', text: reply.text }])
+  }
+  return { pairs, omitted, latestIncluded }
+}
+
+// A connection and display name can survive a backend reassignment. Pin the
+// registry descriptor used for the preview and re-read it before disclosure.
+async function reviewedRoute(endpoint, pin = null) {
+  let timer
+  try {
+    const routes = await Promise.race([host.profileRoutes(endpoint.connectionId),
+      new Promise(resolve => { timer = setTimeout(() => resolve([]), 15000) })])
+    const matches = routes.filter(r => r.connectionId === endpoint.connectionId && r.profile === endpoint.profile)
+    if (matches.length !== 1) return null
+    const route = matches[0]
+    if (!validVoiceId(route.targetProfile) || !['local','remote'].includes(route.mode)) return null
+    if (pin && (route.targetProfile !== pin.targetProfile || route.mode !== pin.mode)) return null
+    return {...route}
+  } catch { return null }
+  finally { if (timer != null) clearTimeout(timer) }
+}
+
+// The runtime ID is for prompt.submit; session.transcript needs the durable ID.
+// A connection-qualified owner and an idle, observable chat are mandatory.
+function reviewTarget(settings, allowBusy = false) {
+  const state = host?.state ?? {}, endpoint = tryVoiceEndpoint(settings.profile)
+  const runtime = atomValue(state.focusedSessionId), stored = atomValue(state.focusedStoredSessionId)
+  const owner = atomValue(state.focusedSessionOwner)
+  if (settings.engine !== 'codex' || !endpoint?.connectionId || !validVoiceId(runtime) || !validVoiceId(stored) ||
+      owner?.profile !== endpoint.profile || owner.connectionId !== endpoint.connectionId ||
+      (!allowBusy && (atomValue(state.busy) !== false || atomValue(state.awaitingResponse) !== false)) ||
+      typeof host.profileRoutes !== 'function' || typeof host.requestProfile !== 'function') return null
+  const watch = [state.focusedSessionId, state.focusedStoredSessionId, state.focusedSessionOwner,
+    state.busy, state.awaitingResponse, state.gateway, state.connectionId, state.profile]
+  if (!watch.every(atom => typeof atom?.listen === 'function')) return null
+  const profile = settings.profile, epoch = sdk.gatewayActivationEpoch?.(), revision = settings.routeRevision
+  const matches = () => {
+    const current = atomValue(state.focusedSessionOwner)
+    return settings.engine === 'codex' && settings.profile === profile && settings.routeRevision === revision &&
+      epoch === sdk.gatewayActivationEpoch?.() && current?.connectionId === endpoint.connectionId &&
+      current.profile === endpoint.profile && runtime === atomValue(state.focusedSessionId) &&
+      stored === atomValue(state.focusedStoredSessionId) &&
+      (allowBusy || (atomValue(state.busy) === false && atomValue(state.awaitingResponse) === false)) &&
+      sameVoiceOwner(endpoint, tryVoiceEndpoint(profile))
+  }
+  return { endpoint, runtime, stored, matches, watch }
+}
+
+// Grants and finalized speech belong to this window only. No chat identifiers,
+// transcripts or permissions are written to plugin storage or to the console.
+const autoChats = new Map()
+const autoListeners = new Set()
+const speechLifetime = 15 * 60 * 1000
+const chatKey = target => JSON.stringify([target.endpoint.connectionId, target.endpoint.profile, target.stored, target.runtime])
+function forgetChat(key) {
+  const grant = autoChats.get(key)
+  if (!grant) return
+  autoChats.delete(key)
+  clearTimeout(grant.timer)
+  grant.spoken = []
+  grant.cancel?.()
+  for (const refresh of autoListeners) refresh()
+}
+
+function useAutoChat(settings, locale, config = false) {
+  const msg = key => uiMessage(locale, key)
+  const [, redraw] = useState(0)
+  const pending = useRef(null)
+  const [notice, setNotice] = useState(null)
+  const watching = config || autoChats.size > 0
+  useEffect(() => {
+    const refresh = () => redraw(n => n + 1)
+    autoListeners.add(refresh)
+    const off = watching ? [listenVoiceRouting(refresh), ...['focusedStoredSessionId','busy','awaitingResponse']
+      .map(k => host?.state?.[k]?.listen?.(refresh))] : []
+    return () => { autoListeners.delete(refresh); off.forEach(f => f?.()) }
+  }, [watching])
+  useEffect(() => () => { pending.current?.() }, [])
+  // A busy chat may revoke an existing permission but must never grant a new one.
+  const idleTarget = reviewTarget(settings)
+  const target = idleTarget || reviewTarget(settings, true)
+  const key = target && chatKey(target)
+  const grant = autoChats.get(key)
+  const change = async enabled => {
+    if (!target?.matches() || autoChats.get(key) !== grant) return
+    setNotice(null)
+    if (!enabled) { pending.current?.(); forgetChat(key); return }
+    if (!idleTarget || grant || _localCall || pending.current) return
+    // Only the current activation can grant access. Dismissal retires it
+    // synchronously; late responses must not affect a subsequent attempt.
+    const off = []
+    const stop = () => {
+      if (pending.current === stop) pending.current = null
+      for (const unsubscribe of off.splice(0)) unsubscribe()
+    }
+    pending.current = stop
+    try {
+      for (const atom of target.watch) off.push(atom.listen(() => { if (!target.matches()) stop() }))
+      const [pref, route] = await Promise.all([readVoicePreference(target.endpoint), reviewedRoute(target.endpoint)])
+      if (pending.current !== stop || !target.matches() || autoChats.has(key) || _localCall) return
+      if (!route || pref.initialItemsVersion !== 1) throw voiceRouteError()
+      if (autoChats.size >= 12) forgetChat(autoChats.keys().next().value)
+      autoChats.set(key, {key, route, ownerId:pref.ownerId, spoken:[]})
+      for (const refresh of autoListeners) refresh()
+    } catch { if (pending.current === stop) setNotice('continuity.unavailable') }
+    finally { stop() }
+  }
+  const control = jsxs('div', {style:{display:'grid',gap:4,marginBottom:config ? 8 : 0}, children:[
+    jsxs('div', {style:{display:'flex', alignItems:'center', gap:8}, children:[
+      jsx(Switch, {checked:!!grant, disabled:!grant && (!idleTarget || !!_localCall),
+        'aria-label':msg('continuity.auto'), onCheckedChange:change}),
+      jsx('span', {style:{fontSize:12}, children:msg('continuity.auto')}),
+      jsx(VoiceHelp, {locale, topic:msg('continuity.auto'), text:msg('continuity.autoHelp')}),
+    ]}),
+    jsx('span', {style:{fontSize:11,lineHeight:1.35}, children:msg(grant || idleTarget ? 'continuity.autoNotice' : 'continuity.unavailable')}),
+    notice && jsx('span', {role:'alert',children:msg(notice)}),
+  ]})
+  return {grant, control, cancelPending: () => pending.current?.()}
+}
+
+function clippedText(text, bytes, encoder) {
+  if (encoder.encode(text).length <= bytes) return text
+  const points = Array.from(text)
+  const half = Math.floor((bytes - 3) / 2)
+  // Binary search on code points so cuts never split a UTF-8 character.
+  const fit = slice => {
+    let low = 0, high = Math.min(points.length, half) + 1
+    while (high - low > 1) {
+      const n = Math.floor((low + high) / 2)
+      if (encoder.encode(slice(n)).length <= half) low = n
+      else high = n
+    }
+    return slice(low)
+  }
+  return fit(n => points.slice(0,n).join('')) + '…' + fit(n => points.slice(points.length-n).join(''))
+}
+
+function expireSpeech(grant) {
+  clearTimeout(grant.timer)
+  const now = Date.now()
+  grant.spoken = grant.spoken.filter(p => now >= p.at && now - p.at < speechLifetime)
+  if (grant.spoken.length) {
+    grant.timer = setTimeout(() => expireSpeech(grant), grant.spoken[0].at + speechLifetime - now)
+  }
+}
+
+function recentExcerpts(written, grant) {
+  expireSpeech(grant)
+  const encoder = new TextEncoder(), items = []
+  const recent = [...written, ...grant.spoken].reverse().sort((a,b) => b.at - a.at)
+  let remaining = 4096
+  for (const {question, answer} of recent) {
+    if (items.length >= 6 || remaining < 128) break
+    const q = encoder.encode(question).length, a = encoder.encode(answer).length
+    const cap = Math.max(Math.floor(remaining / 2), remaining - a)
+    const user = clippedText(question, cap, encoder)
+    const reply = clippedText(answer, remaining - Math.min(q,cap), encoder)
+    if (unsafeExcerpt.test(user) || unsafeExcerpt.test(reply)) break
+    if (items.some((item,i) => i % 2 === 0 && item.text === user && items[i+1].text === reply)) continue
+    remaining -= encoder.encode(user).length + encoder.encode(reply).length
+    items.unshift({role:'user',text:user},{role:'assistant',text:reply})
+  }
+  return items
+}
+
+// Only final V3 turns from an admitted automatic call. Never promote transcript
+// deltas, delegated work, system notices or a cancelled answer into memory.
+function spokenHistory(grant, retired, provisional) {
+  let question = null, pending = null
+  // Retirement or delegation can precede the first final. Only an observed
+  // turn.done is a duplicate when it arrives again.
+  const finals = new Set(), delegated = new Set()
+  const excluded = id => retired.has(id) || provisional.has(id) || delegated.has(id)
+  // IDs belong to one call. Do not retain evicted pairs or send IDs on redial.
+  const origins = new WeakMap()
+  const discard = () => { pending = null; question = null }
+  const save = () => {
+    if (!pending || autoChats.get(grant.key) !== grant) return
+    grant.spoken = [...grant.spoken,pending].slice(-3)
+    pending = null
+    expireSpeech(grant)
+  }
+  return (msg, buffer, opened) => {
+    if (autoChats.get(grant.key) !== grant) return discard()
+    if (msg.type === 'output_audio_buffer.stopped') return buffer?.interrupted ? discard() : save()
+    if (msg.type === 'delegation.created') {
+      // A handoff can arrive after playout, even if chat work is disabled.
+      const id = msg.item?.user_bidi_turn_id
+      const linked = validVoiceId(id)
+      if (!linked || !finals.has(id) || question?.id === id || origins.get(pending) === id) discard()
+      if (linked) delegated.add(id)
+      if (!opened) return
+      grant.spoken = grant.spoken.filter(pair => !origins.has(pair) || (linked && origins.get(pair) !== id))
+      expireSpeech(grant)
+      return
+    }
+    if (msg.type === 'output_audio_buffer.cleared' || msg.type === 'error') return discard()
+    const turn = msg.turn
+    if (msg.type === 'turn.created' && turn?.role === 'user' && !finals.has(turn.id)) return discard()
+    if (msg.type !== 'turn.done') return
+    if (!validVoiceId(turn?.id)) return discard()
+    if (finals.has(turn.id)) return
+    finals.add(turn.id)
+    // Fail closed on ambiguous ordering. A late first final breaks the pair;
+    // its answer must not be joined to a different unanswered question.
+    if (!opened || (turn.role === 'user' && excluded(turn.id)) || !eligibleSpeech(turn)) return discard()
+    const text = turn.transcript
+    if (turn.role === 'user') { pending = null; question = {id:turn.id, text}; return }
+    if (turn.role !== 'assistant' || !question || buffer?.interrupted) return discard()
+    pending = {question:question.text, answer:text, at:Date.now()}
+    origins.set(pending, question.id)
+    question = null
+    if (!buffer) save()
+  }
+}
+
+// Only a local read timeout/error is recoverable. A mismatched page or owner
+// invalidates the opening. Nothing below retries an offer without its history.
+async function readRecent(target, route, size, tail = null, automatic = false) {
+  const {endpoint, stored} = target
+  let page, timer
+  const deadline = automatic ? 2500 : 15000
+  try {
+    page = await Promise.race([host.requestProfile(route, 'session.transcript', {
+      session_id: stored, order: 'latest', limit: size, inline_images: false,
+    }, deadline), new Promise((_, reject) => { timer = setTimeout(() => reject(voiceRouteError()), deadline) })])
+  } catch {
+    if (!automatic) throw voiceRouteError()
+    return null
+  } finally { clearTimeout(timer) }
+  if (!target.valid() || !await reviewedRoute(endpoint, route) || !target.valid()) throw voiceRouteError()
+  const rows = reviewRows(page, stored, size, tail)
+  if (!rows) throw voiceRouteError()
+  return {rows, more:validVoiceId(page.next_cursor)}
+}
+
+function useChatReview(settings, locale, start) {
+  const msg = key => uiMessage(locale, key)
+  const ticket = useRef(null)
+  const [panel, setPanel] = useState(null)
+  const auto = useAutoChat(settings, locale)
+  const release = () => {
+    auto.cancelPending()
+    const old = ticket.current
+    ticket.current = null
+    old?.dispose?.()
+    old?.cancelOpening?.()
+  }
+  useEffect(() => release, [])
+  const close = () => { release(); setPanel(null) }
+  const observe = (target, grant) => {
+    ticket.current = target
+    const invalidate = () => {
+      if (target !== ticket.current) return
+      release()
+      setPanel(target.sent || grant ? null : {error:true})
+    }
+    const check = () => { if (!target.matches()) invalidate() }
+    const off = target.watch.map(atom => atom.listen(check))
+    if (!grant) window.addEventListener('blur', invalidate)
+    target.dispose = () => { off.forEach(fn => fn()); window.removeEventListener('blur', invalidate) }
+    target.valid = () => ticket.current === target && target.matches() && (!grant || autoChats.get(grant.key) === grant)
+  }
+  const open = visible => {
+    if (ticket.current?.sent) return
+    close()
+    if (!visible || _localCall) return
+    const target = reviewTarget(settings)
+    if (!target) { setPanel({error:true}); return }
+    observe(target)
+    setPanel({target})
+  }
+  const automatic = async grant => {
+    const target = reviewTarget(settings)
+    if (!target || autoChats.get(chatKey(target)) !== grant) throw voiceRouteError()
+    observe(target, grant)
+    target.sent = true
+    grant.cancel = release
+    const dispose = target.dispose
+    target.dispose = () => { if (grant.cancel === release) grant.cancel = null; dispose() }
+    const {endpoint, runtime} = target
+    try {
+      const [pref, route] = await Promise.all([readVoicePreference(endpoint), reviewedRoute(endpoint, grant.route)])
+      if (!target.valid()) throw voiceRouteError()
+      if (!route || grant.ownerId !== pref.ownerId || pref.initialItemsVersion !== 1) throw voiceRouteError()
+      // A single, bounded snapshot avoids short-page / expanded-page races.
+      const page = await readRecent(target, route, REVIEW_ROW_LIMIT, null, true)
+      if (!target.valid()) throw voiceRouteError()
+      const result = page && reviewExchanges(page.rows, 3, true)
+      const status = !result ? 'continuity.readFailed' : page.rows.length ? 'continuity.filtered' : 'continuity.empty'
+      return {endpoint, runtime, route, valid:target.valid, ownerId:pref.ownerId, revision:pref.revision,
+        // Evaluate once at the offer, not before a potentially long permission prompt.
+        get items() {
+          const items = result && recentExcerpts(result.pairs, grant)
+          return items?.length ? items : undefined
+        }, grant, status,
+        onCancel: fn => { target.cancelOpening = fn },
+        finish: () => { target.cancelOpening = null; if (ticket.current === target) release() }}
+    } catch {
+      if (ticket.current !== target) return null
+      release()
+      throw new Error(msg('continuity.unavailable'))
+    }
+  }
+  const target = panel?.target
+  const load = async () => {
+    if (!target?.valid() || target.loading || target.sent) return
+    auto.cancelPending()
+    target.loading = true
+    setPanel({target, loading:true})
+    let error = 'continuity.unavailable'
+    try {
+      const {endpoint} = target
+      const pref = await readVoicePreference(endpoint)
+      if (pref.initialItemsVersion !== 1 || !target.valid()) throw voiceRouteError()
+      const route = await reviewedRoute(endpoint)
+      if (!route || !target.valid()) throw voiceRouteError()
+      error = 'continuity.readFailed'
+      const count = 3
+      let {rows, more} = await readRecent(target, route, count * 2)
+      if (more && rows.length && rows.filter(row => row?.role === 'user').length < count) {
+        if (!target.valid()) throw voiceRouteError()
+        const tail = rows.map(({row_kind, role, row_id, tool_call_id, text}) =>
+          ({row_kind, role, row_id, tool_call_id, text}))
+        rows = (await readRecent(target, route, REVIEW_ROW_LIMIT, tail)).rows
+      }
+      const result = reviewExchanges(rows, count)
+      error = rows.length ? 'continuity.filtered' : 'continuity.empty'
+      if (!target.valid() || !result?.pairs.length) throw voiceRouteError()
+      // Never preselect an older exchange in place of an omitted last turn.
+      target.selection = result.pairs.map((_, i) => result.latestIncluded && i === result.pairs.length - 1)
+      setPanel({target, route, ...result, selected: target.selection, ownerId: pref.ownerId, revision: pref.revision})
+    } catch {
+      if (ticket.current === target) { release(); setPanel({error}) }
+    }
+  }
+  const choose = (index, checked) => {
+    if (!target?.valid() || target.sent) return
+    target.selection = target.selection.map((value, i) => i === index ? checked : value)
+    setPanel({...panel, selected: target.selection})
+  }
+  const share = async () => {
+    if (!target?.valid() || target.sent || _localCall || target.selection !== panel.selected || !panel.selected?.some(Boolean)) return
+    target.sent = true
+    setPanel(null)
+    const items = panel.pairs.filter((_, i) => panel.selected[i]).flat()
+    try {
+      await start({ endpoint: target.endpoint, runtime: target.runtime, route: panel.route, valid: target.valid,
+        onCancel: fn => { target.cancelOpening = fn }, items, ownerId: panel.ownerId, revision: panel.revision })
+    } finally {
+      target.cancelOpening = null
+      if (ticket.current === target) release()
+    }
+  }
+  const action = (label, onClick, disabled = false, primary = false) => jsx(Button, {
+    type: 'button', size: 'sm', variant: primary ? 'default' : 'outline', onClick, disabled,
+    style: { height: 'auto', minHeight: 30, whiteSpace: 'normal' }, children: msg(label),
+  }, label)
+  const content = panel && jsxs('div', {
+    style: {display: 'grid', gap: 9, fontSize: 13, lineHeight: 1.4, overflowWrap: 'anywhere'},
+    children: [
+      jsxs('div', {style: {display:'flex', alignItems:'center', justifyContent:'space-between', gap:8}, children:[
+        jsx('strong', {children: msg('continuity.open')}),
+        jsx(Button, {type:'button', variant:'ghost', size:'sm', onClick:close,
+          'aria-label':msg('preferences.cancel'), style:{width:26, height:26, padding:0, fontSize:18}, children:'×'}),
+      ]}),
+      panel.error && auto.grant && auto.control,
+      panel.error ? jsx('span', {role: 'alert', children: msg(panel.error === true ? 'continuity.unavailable' : panel.error)})
+        : panel.loading ? jsx('span', {role: 'status', children: msg('continuity.loading')})
+          : !panel.pairs ? action('continuity.choose', load, false, true)
+            : [jsx('span', {children: msg('continuity.review')}, 'review'),
+              panel.omitted && jsx('span', {role: 'status', children: msg('continuity.omitted')}, 'omitted'),
+              ...panel.pairs.map(([user, assistant], i) => jsxs('label', {
+                style: {display:'grid', gridTemplateColumns:'auto minmax(0,1fr)', alignItems:'start', gap:8,
+                  padding:8, borderRadius:8, background:'var(--chrome-action-hover, rgba(127,127,127,.1))'},
+                children: [jsx('input', {type:'checkbox', checked:panel.selected[i], onChange:e => choose(i, e.target.checked)}),
+                  jsx('span', {style:{whiteSpace:'pre-wrap', userSelect:'text'}, children: [user, assistant].map(row =>
+                    jsxs('span', {style:{display:'block', marginBottom:4}, children:[
+                      jsx('strong', {children: msg(row.role === 'user' ? 'call.you' : 'settings.agent') + ': '}),
+                      jsx('bdi', {children: row.text})]}, row.role))})],
+              }, i)), action('continuity.share', share, !panel.selected.some(Boolean), true)],
+      !panel.loading && !panel.pairs && action('continuity.independent', () => { close(); return start(null, true) }),
+      target && !panel.loading && !panel.pairs && auto.control,
+    ],
+  })
+  const menu = jsx(Popover, {open: !!panel, onOpenChange: open, children: [
+    jsx(PopoverTrigger, {asChild: true, children: jsx('button', {
+      type:'button', title:msg('continuity.open'), 'aria-label':msg('continuity.open'),
+      style:{display:'inline-flex', alignItems:'center', justifyContent:'center', width:22, height:24, padding:0,
+        border:0, background:'transparent', color:'var(--ui-text-secondary, #71717a)', cursor:'pointer'},
+      children: jsx('svg', {width:15, height:15, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor',
+        strokeWidth:1.8, strokeLinecap:'round', strokeLinejoin:'round', 'aria-hidden':true,
+        children: jsx('path', {d:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5'})}),
+    }) }),
+    jsx(PopoverContent, {side:'top', align:'start', sideOffset:8, style:{width:'min(360px, 90vw)',
+      maxHeight:'min(70vh, var(--radix-popover-content-available-height, 70vh))', overflowY:'auto'}, children:content}),
+  ]})
+  return { menu, close, automatic, grant:auto.grant }
+}
+
+// One opening per plugin, including history reads before the call owns a mic.
+// A cancelled browser permission prompt may outlive this and the next call.
+let activeOpening = null
+function beginOpening(ctx, msg, dismissReview) {
+  let phaseTimer, phase, release
+  const stopped = new Promise(resolve => { release = resolve })
+  const current = () => activeOpening === attempt
+  const retire = () => {
+    activeOpening = null
+    clearTimeout(deadline)
+    clearTimeout(phaseTimer)
+  }
+  const expire = () => attempt.fail(msg('opening.timeout', {step:msg(phase)}), 'opening.timeout')
+  const attempt = {
+    owner: ctx, current, handle: null,
+    wait: task => Promise.race([task, stopped]),
+    step(key, limit) {
+      if (!current()) return
+      phase = key
+      clearTimeout(phaseTimer)
+      if (limit) phaseTimer = setTimeout(() => { if (phase === key) expire() }, limit)
+      bus.set({opening:key, openingIssue:null, err:''})
+    },
+    complete() {
+      if (!current()) return
+      retire()
+      bus.set({opening:null})
+    },
+    cancel() {
+      if (!current()) return
+      retire()
+      release()
+      if (attempt.handle) attempt.handle.close()
+      else dismissReview()
+      bus.set({opening:null})
+    },
+    fail(message, reason = 'opening.failed') {
+      if (!current()) return
+      attempt.cancel()
+      // Only localized step names are shown inline, never provider payloads.
+      bus.set({openingIssue:{reason,phase}, err:message, live:false, stage:'error', widget:true, micLevel:0, remoteLevel:0})
+      try { sdk.host?.notifyError?.(message, 'GPT Live Voice') } catch {}
+    },
+  }
+  activeOpening = attempt
+  const deadline = setTimeout(expire, 60000)
+  attempt.step('opening.preferences')
+  return attempt
+}
+
 function ComposerLiveButton({ ctx }) {
   const settings = initialVoiceSettings(ctx)
   const hostLocale = useHostUiLocale()?.locale
@@ -3950,7 +5348,7 @@ function ComposerLiveButton({ ctx }) {
   const uiLocale = resolveUiLocale(ctx.storage, hostLocale)
   const msg = (key, params) => uiMessage(uiLocale, key, params)
   const s = useLiveState()
-  const [busy, setBusy] = useState(false)
+  const busy = !!s.opening
   const [cfg, setCfg] = useState(false)
   const [micHover, setMicHover] = useState(false)
   const [muteHover, setMuteHover] = useState(false)
@@ -3973,30 +5371,42 @@ function ComposerLiveButton({ ctx }) {
     return () => document.removeEventListener('contextmenu', h, true)
   }, [])
 
-  const toggle = async () => {
-    if (_localCall || s.live) { try { window.__talkLiveHandle?.close() } catch {}; return }
-    if (busy || bus.live) return
-    try { window.__talkLiveHandle?.close() } catch {}
-    setBusy(true)
+  const toggle = async (review, independent = false) => {
+    if (activeOpening) { activeOpening.cancel(); return }
+    if (_localCall || bus.live) { window.__talkLiveHandle?.close(); return }
+    if (!review) continuity.close()
+    const opening = beginOpening(ctx, msg, continuity.close)
     try {
+      if (!review && !independent && continuity.grant) {
+        opening.step('opening.history')
+        review = await opening.wait(continuity.automatic(continuity.grant))
+        if (!opening.current()) return
+        if (!review) { opening.cancel(); return }
+      }
       const { profile, engine } = settings
-      const endpoint = voiceEndpoint(profile)
+      opening.step('opening.preferences')
+      const endpoint = review?.endpoint ?? voiceEndpoint(profile)
       const micId = ctx.storage.get(KEY_MIC) || ''
       const outId = ctx.storage.get(KEY_OUT) || ''
-      await startLive(ctx, { endpoint, profileSelection: profile, scopedVoice: engine === 'hermes' ? hermesVoiceFor(endpoint) : undefined,
-        micId, outId, engine, uiLocale, log: () => {},
-        onHandle: handle => { window.__talkLiveHandle = handle } })
+      await opening.wait(startLive(ctx, { review, endpoint, profileSelection: profile, scopedVoice: engine === 'hermes' ? hermesVoiceFor(endpoint) : undefined,
+        micId, outId, engine, uiLocale, opening, log: () => {},
+        onHandle: handle => { opening.handle = handle; window.__talkLiveHandle = handle } }))
     } catch (e) {
+      if (!opening.current()) return
       let m = e?.cause === 'voice-route' ? msg('call.gatewayLost') : backendHint(e, uiLocale)
       if (m.includes('LIVE_SIN_QUOTA')) m = msg('call.quota')
       else if (m.includes('LIVE_HANDOFF_NO_SOPORTADO')) m = msg('call.noHandoff')
-      m = m.slice(0, 240)
-      bus.set({ err: m, live: false, stage: 'error', widget: true, micLevel: 0, remoteLevel: 0 })
-      try { if (sdk.host && sdk.host.notifyError) sdk.host.notifyError(String(m), 'Live Voice') } catch {}
-    } finally { setBusy(false) }
+      opening.fail(m.slice(0, 240))
+    } finally { review?.finish?.() }
   }
 
-  const live = s.live && s.stage === 'connected'
+  const continuity = useChatReview(settings, uiLocale, toggle)
+  const live = !busy && s.live && s.stage === 'connected'
+  useEffect(() => live ? listenVoiceRouting(() => refreshLocale(n => n + 1)) : undefined, [live])
+  const origin = live && _localCall?.atOrigin?.() ? _localCall : null
+  const work = origin?.work?.key
+  const reviewTask = origin?.reviewTask
+  const waiting = work && _localCall.queue.length
   useEffect(() => { if (!s.live && showTr) setShowTr(false) }, [s.live, showTr])
   const connecting = busy || (s.live && s.stage !== 'connected' && s.stage !== 'error' && s.stage !== 'failed')
   const cs = 'var(--composer-control-size, 30px)'
@@ -4005,13 +5415,38 @@ function ComposerLiveButton({ ctx }) {
     'data-context-menu-skip': 'true',
     style: { display: 'inline-flex', alignItems: 'center', gap: 3 },
     children: [
+      (busy || s.openingIssue) && jsx('span', {
+        role:busy ? 'status' : 'alert', style:{fontSize:11, lineHeight:1.2, maxWidth:145, overflowWrap:'anywhere'},
+        children:busy ? msg(s.opening) + '…' : msg(s.openingIssue.reason, {step:msg(s.openingIssue.phase)}),
+      }),
+      s.live && s.history && jsx('span', {role:'status', style:{fontSize:11,maxWidth:125,lineHeight:1.2}, children:msg(s.history)}),
+      reviewTask && jsxs(Popover, {children:[
+        jsx(PopoverTrigger, {asChild:true, children:jsx(Button, {type:'button', size:'sm', variant:'outline',
+          children:msg('handoff.review')})}),
+        jsx(PopoverContent, {side:'top', align:'start', style:{width:'min(340px,90vw)'}, children:jsxs('div', {
+          style:{display:'grid', gap:8, fontSize:13}, children:[
+            jsx('strong', {children:msg('handoff.rewritten')}),
+            jsx('bdi', {style:{whiteSpace:'pre-wrap', overflowWrap:'anywhere', maxHeight:'35vh', overflowY:'auto'},
+              children:reviewTask.text}),
+            jsx(Button, {type:'button', size:'sm', onClick:reviewTask.send, children:msg('handoff.send')}),
+            jsx(Button, {type:'button', size:'sm', variant:'ghost', onClick:reviewTask.cancel, children:msg('preferences.cancel')}),
+          ]})}),
+      ]}, reviewTask.id),
+      work && jsxs('span', {
+        role:'status', 'aria-atomic':true, 'data-live-work':work,
+        style:{display:'inline-flex', flexDirection:'column', fontSize:11, lineHeight:1.2,
+          maxWidth:145, padding:'3px 6px', borderRadius:6, background:'var(--muted)', color:'var(--foreground)'},
+        children:[msg(work), waiting ? jsx('span', {children:msg('handoff.queueCount',{count:waiting})}) : null]
+      }),
+      !s.live && !busy && settings.engine === 'codex' && continuity.menu,
       jsx('button', {
         ref: btnRef,
         type: 'button',
         'data-live-voice-call': '',
         'data-context-menu-skip': 'true',
-        title: msg(live || connecting ? 'call.hangUp' : 'call.start'),
-        onClick: toggle,
+        title: msg(live || connecting ? 'call.hangUp' : continuity.grant ? 'continuity.auto' : 'call.start'),
+        'data-auto-resume': continuity.grant ? 'on' : undefined,
+        onClick: () => toggle(),
         onMouseEnter: () => setMicHover(true),
         onMouseLeave: () => setMicHover(false),
         style: {
@@ -4032,6 +5467,8 @@ function ComposerLiveButton({ ctx }) {
         },
         children: [
           connecting && jsx(SpinnerRing, {}),
+          !live && !connecting && continuity.grant && jsx('span', {'aria-hidden':true,
+            style:{position:'absolute',top:1,right:1,width:7,height:7,borderRadius:'50%',background:'#16a34a'}}),
           (live && !connecting)
             ? (micHover ? jsx(HangupIcon, { size: 15 }) : jsx(LiveBars, { size: 10, count: 5 }))
             : jsx(MicIcon, { size: 15 })
@@ -4138,7 +5575,7 @@ function renderBubble(m, key, locale) {
   return jsxs('div', {
     style: { display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'flex-start' },
     children: [
-      jsx('div', { style: { fontSize: 10, fontWeight: 600, color: '#8e8e93', margin: isUser ? '0 7px 1px 0' : '0 0 1px 7px' }, children: isUser ? uiMessage(locale, 'call.you') : (bus.botName || 'Live Voice') }),
+      jsx('div', { style: { fontSize: 10, fontWeight: 600, color: '#8e8e93', margin: isUser ? '0 7px 1px 0' : '0 0 1px 7px' }, children: isUser ? uiMessage(locale, 'call.you') : (bus.botName || 'GPT Live Voice') }),
       jsx('div', {
         style: {
           maxWidth: '84%', padding: '6px 11px', borderRadius: 15, fontSize: 12, lineHeight: 1.35,
@@ -4217,8 +5654,19 @@ function TranscriptView({ expanded, onToggle, max = 66, locale }) {
 
 export default {
   id: 'talk-desktop',
-  name: 'Live Voice',
+  name: 'GPT Live Voice',
   register(ctx) {
+    // A call can outlive a composer remount, but not the plugin that opened it.
+    ctx.onDispose?.(() => {
+      if (activeOpening?.owner === ctx) activeOpening.cancel()
+      if (_localCall && _localCall.owner !== ctx) return
+      for (const key of autoChats.keys()) forgetChat(key)
+      _localCall?.handle.close()
+      if (_bumpTimer != null) clearTimeout(_bumpTimer)
+      _bumpTimer = null
+      transcript = []
+      _userTurns.clear()
+    })
     ctx.register({
       id: 'composer-live',
       area: 'composer.leading',
@@ -4226,5 +5674,3 @@ export default {
     })
   }
 }
-
-

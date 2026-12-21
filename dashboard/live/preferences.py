@@ -118,7 +118,7 @@ class Preference:
     def to_wire(self) -> dict:
         return {"schemaVersion": 1, "engine": "codex", "protocol": LIVE_PROTOCOL, "ownerId": self.owner_id,
                 "revision": self.revision, "selectionMode": self.mode, "desiredVoiceId": self.voice,
-                "migrationAvailable": self.migration_available}
+                "migrationAvailable": self.migration_available, "initialItemsVersion": 1}
 
     def session_fields(self) -> dict:
         return {"desiredVoiceId": self.voice, "selectionMode": self.mode, "requestedVoiceId": self.voice,
@@ -305,5 +305,3 @@ class PreferenceStore:
             db.execute("UPDATE profile.voice_preference SET revision = ?, desired_voice_id = ? "
                        "WHERE gateway_id = ? AND home_key = ?", (new_revision, edit.voice, *key))
             return Preference(current.owner_id, new_revision, edit.voice, False)
-
-

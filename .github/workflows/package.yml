@@ -1,0 +1,42 @@
+name: Check distribution
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26.1.0'
+      - name: Check revision, runtime sources and reproducible package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          python -m compileall -q __init__.py dashboard
+          node --input-type=module --check < desktop/plugin.js
+          python tools/embed_desktop_locales.py --check
+          python tools/package_plugin.py --revision "$REVISION" --output first.zip
+          python tools/package_plugin.py --revision "$REVISION" --output second.zip
+          python -m zipfile -t first.zip
+          cmp first.zip second.zip
