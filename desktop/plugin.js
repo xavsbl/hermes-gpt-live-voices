@@ -2622,7 +2622,7 @@ function _plainForVoice(t, omittedCode = tr('(bloque de código omitido)', '(cod
 
 function _delegationVoiceContext(request, turnId, now = Date.now()) {
   const original = _delegationTurnText(turnId, now)
-  if (!original) return ''
+  if (!original || original.length > 600) return ''
   const normalize = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   const spoken = normalize(original)
   const tail = normalize(request)
@@ -3061,8 +3061,11 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
   if (call.closed) return
   const t = msg && msg.type
   if (!t) return
-  // A delegation can arrive before its final. Do not cache that turn for redial.
-  if (!(t === 'turn.done' && msg.turn?.role === 'user' && call.requestedTurns?.has(msg.turn.id))) {
+  // A refused or delegated final cannot be shared or pair its reply with a
+  // different, unanswered user turn. Ignore duplicate finals without flushing it.
+  if (t === 'turn.done' && msg.turn?.role === 'user' && call.requestedTurns?.has(msg.turn.id)) {
+    if (!call.finishedTurns.has(msg.turn.id)) call.remember?.({type:'output_audio_buffer.cleared'})
+  } else {
     call.remember?.(msg, call.outputBuffer)
   }
   // ── Codex Live-1: protocolo v3/frameless ──
@@ -3083,7 +3086,7 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
         if (!advanceUserTurn(call, tu.id)) return
         call.finishedTurns.add(tu.id)
         if (eligibleSpeech(tu)) {
-          _rememberUserTurn(tu, Date.now(), call.resumed ? 4096 : 600)
+          _rememberUserTurn(tu, Date.now(), 4096)
           if (isWorkQuestion(tu.transcript)) call.statusTurns.add(tu.id)
         }
       }
@@ -3486,7 +3489,12 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
         const {id, user_bidi_turn_id: turnId} = msg.item || {}
         if (!opened || earlyTurns.has(turnId)) {
           call.remember?.(msg, call.outputBuffer)
-          if (validVoiceId(turnId)) earlyTurns.add(turnId)
+          if (validVoiceId(turnId)) {
+            earlyTurns.add(turnId)
+            // Before the ACK the redial collector does not exist yet. Keep the
+            // refusal on the call so a delayed final cannot seed that collector.
+            call.requestedTurns.add(turnId)
+          }
           if (!validVoiceId(id) || call.delegationIds.has(id)) return
           call.delegationIds.add(id)
           _delegRespond(dc, id, refuseOpeningWork())
