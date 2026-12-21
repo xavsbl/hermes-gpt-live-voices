@@ -48,16 +48,16 @@ For a translation change, edit `locales/*.json`, keep the message keys and place
 
 ## Verify a download
 
-For [0.3.1](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1), compare the output with **ZIP SHA-256** in the release notes. In PowerShell:
+For [0.3.1a](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1), compare the output with **ZIP SHA-256** in the release notes. In PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'talk-desktop-v0.3.1+live.1.1.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath 'talk-desktop-v0.3.1a+live.1.1.zip'
 ```
 
 Or with Python from the download directory:
 
 ```sh
-python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('talk-desktop-v0.3.1+live.1.1.zip').read_bytes()).hexdigest())"
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('talk-desktop-v0.3.1a+live.1.1.zip').read_bytes()).hexdigest())"
 ```
 
 Stop if the digest differs. To reproduce a release, use its exact source revision from the notes, including that revision's packager. The installable ZIP has `plugin.yaml` at its root. It contains both plugin halves, the preview sample, language directive, example settings, license, notices and security policy. It excludes local settings, accounts and build tools. GitHub's automatic source archives have a different layout and digest.

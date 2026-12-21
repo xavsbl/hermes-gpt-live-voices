@@ -1,6 +1,6 @@
 # GPT Live Voice pour Hermes Desktop
 
-[English](../README.md) · [Télécharger la version 0.3.1](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1) · [Réglages](#premier-appel) · [Confidentialité](#confidentialité) · [Code et tests](#code-et-tests)
+[English](../README.md) · [Télécharger la version 0.3.1a](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1) · [Réglages](#premier-appel) · [Confidentialité](#confidentialité) · [Code et tests](#code-et-tests)
 
 Parle à ton agent Hermes en duplex, interromps sa réponse et suis la transcription. Tu peux aussi lui confier une tâche dans la discussion où tu as lancé l’appel. Elle conserve son modèle, ses outils et ses autorisations.
 
@@ -10,7 +10,7 @@ Ce plugin indépendant de [xavsbl](https://github.com/xavsbl/hermes-gpt-live-voi
 
 1. Utilise [Hermes Agent](https://github.com/NousResearch/hermes-agent) et [Hermes Desktop](https://hermesagent.com/#downloads) officiels. Le minimum déclaré est Hermes Agent 1.0.0. Une version plus récente ne garantit pas la compatibilité de chaque fonction. Autorise le micro dans Desktop et vérifie ta sortie audio.
 2. Connecte le profil Hermes qui héberge le plugin au fournisseur `openai-codex`. Sur la machine qui exécute le backend, lance aussi `codex login` avec ChatGPT sous le compte qui lancera Codex. Ces deux connexions sont distinctes. Ton abonnement doit donner accès à GPT-Live.
-3. Télécharge `talk-desktop-v0.3.1+live.1.1.zip` sur la [page de la version](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1), pas **Source code**. Compare son [SHA-256](build.md#verify-a-download) aux notes de version. En cas de différence, arrête-toi. Le ZIP ne contient ni Hermes ni Codex.
+3. Télécharge `talk-desktop-v0.3.1a+live.1.1.zip` sur la [page de la version](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1), pas **Source code**. Compare son [SHA-256](build.md#verify-a-download) aux notes de version. En cas de différence, arrête-toi. Le ZIP ne contient ni Hermes ni Codex.
 4. Extrais le ZIP dans un nouveau dossier `<HERMES_HOME>/plugins/talk-desktop` du profil concerné. Vérifie que `plugin.yaml` s’y trouve directement. Si le dossier existe, ne superpose pas les fichiers. Le plugin de Synero utilise aussi l’identifiant `talk-desktop`.
 5. Dans ce profil, lance `hermes plugins doctor talk-desktop --ci`. Si le contrôle réussit, lance `hermes plugins enable talk-desktop`. Active aussi le plugin dans les autres profils concernés. Redémarre la passerelle qui sert Desktop et vérifie qu’elle publie le profil à appeler. Une connexion au tableau de bord seul ne suffit pas.
 6. Dans **Hermes Market > Plugins**, active **GPT Live Voice**. Si besoin, lance **Reload desktop plugins**. Le micro apparaît dans la zone de saisie. Si une route manque, vérifie le profil actif sur le serveur et redémarre la passerelle, pas seulement Desktop.
@@ -23,6 +23,16 @@ Sur deux machines, installe le backend sur le serveur. Côté Desktop, copie `de
 2. **Travailler dans la discussion** autorise les tâches dans le chat en mode client. Désactive cette option pour discuter sans lui confier de travail. Elle ne commande pas le partage de l’historique.
 3. Clique sur le micro, attends la connexion et parle. Tu peux interrompre une réponse en reprenant la parole. Pendant l’appel, clique sur **Transcription en direct** entre le bouton de coupure du micro et la roue dentée. Le texte s’ouvre au-dessus du bouton, pas dans la discussion.
 4. Pour une tâche, vérifie le résultat dans la discussion de départ. Si la demande est reformulée, clique sur **Vérifier la demande**, relis tes mots et choisis **Envoyer à la discussion** ou **Annuler**. Le bouton expire après 30 secondes ou dès que tu reprends la parole. **Raccrocher** annule aussi une connexion en cours.
+
+## Pendant un appel
+
+Avec GPT-Live, reprends la parole pour interrompre une réponse. Le micro doit être ouvert. Couper la parole à l’agent n’annule pas une tâche déjà envoyée à Hermes. En mode client, les demandes GPT-Live en attente partent dans l’ordre vers la discussion de départ, même si tu changes de discussion. Elles expirent au bout de dix minutes. Raccrocher vide la file d’attente.
+
+Si la lecture est bloquée, clique sur **Réactiver le son** près des commandes de l’appel. Tu n’as pas besoin de rappeler. Si Desktop ne peut pas sélectionner ta sortie audio, rebranche-la ou choisis une autre sortie avant de rappeler. Le plugin ne réessaie pas sur le haut-parleur par défaut.
+
+S’il manque un agent, ouvre le **?** à côté d’**Agent**. Vérifie que la passerelle propose son profil avec `talk-desktop` activé. Si la connexion Codex a été révoquée, reconnecte-toi sur la machine qui exécute Codex. Une erreur 404 de ChatGPT sur Live Voice invite à vérifier l’accès du compte, sans prouver qu’il faut changer d’abonnement.
+
+Pour le moteur facultatif Hermes Realtime, Desktop mémorise la voix dès que tu la sélectionnes, séparément pour chaque connexion et chaque profil. Ce choix ne modifie pas ta voix Codex.
 
 ## Voix et configuration
 
@@ -52,7 +62,7 @@ Seul le cache de reprise automatique limite à 15 minutes la conservation du tex
 
 Une tâche peut transmettre ta demande et du contexte oral au modèle et aux outils de la discussion. Le plugin renvoie la réponse destinée à la lecture à GPT-Live. Les demandes locales en attente expirent après dix minutes. Raccrocher les écarte, mais n’annule pas le travail déjà accepté par Hermes.
 
-Desktop garde les choix locaux, dont les périphériques et la langue. Le backend conserve les préférences vocales et le relevé d’usage sous `talk-desktop-private`. Ce relevé contient des identifiants et des durées, pas l’audio ni la transcription. **Actualiser l’utilisation** affiche une estimation par profil pour les appels connectés plus de quatre secondes. Si la durée audio manque ou vaut zéro, le compteur utilise la durée de connexion. Il repart à zéro en 0.3.1. Le quota du fournisseur Hermes peut concerner un autre compte que le CLI Codex.
+Desktop garde les choix locaux, dont les périphériques et la langue. Le backend conserve les préférences vocales et le relevé d’usage sous `talk-desktop-private`. Ce relevé contient des identifiants et des durées, pas l’audio ni la transcription. **Actualiser l’utilisation** affiche une estimation par profil pour les appels connectés plus de quatre secondes. Si la durée audio manque ou vaut zéro, le compteur utilise la durée de connexion. La version 0.3.1a conserve le compteur par profil introduit en 0.3.1. Le quota du fournisseur Hermes peut concerner un autre compte que le CLI Codex.
 
 Sous Windows, des écritures simultanées peuvent parfois empêcher l’enregistrement d’un relevé. Si Desktop signale un échec, actualise le compteur après l’appel. Le total local peut être sous-estimé. L’actualisation relit les relevés enregistrés sans recréer un relevé manquant.
 

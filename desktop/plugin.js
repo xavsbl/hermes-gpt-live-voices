@@ -93,6 +93,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "Die gewählte Audioausgabe ist nicht verfügbar. Der Standardlautsprecher wurde nicht verwendet.",
     "audio.permissionDenied": "Der Mikrofonzugriff wurde verweigert.",
     "audio.playbackFailed": "Der Anrufton konnte nicht wiedergegeben werden.",
+    "audio.retry": "Ton aktivieren",
     "audio.speak": "Sprich und beobachte den Pegel. Bleibt er unverändert, erkennt das Mikrofon keinen Ton.",
     "audio.stop": "Stoppen",
     "audio.systemDefault": "Systemstandard",
@@ -102,6 +103,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "Der gewählte Agent unterstützt keine Sprachanrufe.",
     "call.backendMissing": "Das GPT Live Voice-Backend fehlt. Aktiviere talk-desktop in Hermes und starte das Gateway neu.",
     "call.closed": "Anruf beendet",
+    "call.codexLogin": "Melde dich auf dem Gateway erneut bei Codex an und starte den Anruf neu.",
     "call.configure": "GPT Live Voice konfigurieren",
     "call.connected": "Verbunden",
     "call.connecting": "Verbindung wird hergestellt …",
@@ -117,6 +119,7 @@ const UI_LOCALES = {
     "call.interrupted": "Unterbrochen. Ich höre zu.",
     "call.listening": "Hört zu",
     "call.live": "Live",
+    "call.liveAccess": "ChatGPT meldet 404. Prüfe, ob das angemeldete Konto Zugriff auf Live Voice hat.",
     "call.micFallback": "Das gewählte Mikrofon konnte nicht geöffnet werden. Das Standardmikrofon wird verwendet.",
     "call.micMuted": "Mikrofon stummgeschaltet",
     "call.micOn": "Mikrofon eingeschaltet",
@@ -130,6 +133,7 @@ const UI_LOCALES = {
     "call.open": "Ein Sprachanruf läuft bereits.",
     "call.personaAbsent": "Kein Agentenprofil an Codex gesendet. Name: {name}",
     "call.personaSent": "Agentenprofil an Codex gesendet: {name}",
+    "call.profilePlugin": "Aktiviere talk-desktop für dieses Profil auf dem Gateway oder wähle einen anderen Agenten.",
     "call.quota": "ChatGPT-Sprachlimit erreicht. Der Sprachdienst wurde nicht gewechselt.",
     "call.reportedModel": "Vom Dienst gemeldetes Modell: {model}",
     "call.requestedModel": "Angefordertes Modell: {model}",
@@ -235,6 +239,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "Diese frühere Stimme kann für diesen Agenten nicht mehr importiert werden.",
     "preferences.legacyUnavailable": "Die frühere Stimme ist in diesem Katalog nicht auswählbar.",
     "preferences.loading": "Stimmeneinstellung wird geladen …",
+    "preferences.localVoice": "Desktop merkt sich die Hermes-Stimme für diese Verbindung und dieses Profil. Die Codex-Stimme bleibt unverändert.",
     "preferences.missingRoute": "Dieses Gateway stellt keinen Endpunkt für Stimmeneinstellungen bereit.",
     "preferences.noLegacy": "Keine frühere Codex-Stimme zum Importieren.",
     "preferences.notCatalogued": "{voice} · nicht im aktuellen Katalog",
@@ -247,7 +252,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "Diese Laufzeit unterstützt keine Stimmauswahl pro Anruf.",
     "preferences.save": "Speichern",
     "preferences.stored": "Gespeicherte Stimme: {voice}",
-    "preferences.temporary": "Die Stimmwahl für Hermes gilt nur vorübergehend und wird nicht gespeichert.",
     "preferences.unavailable": "Stimmeneinstellungen sind auf diesem Gateway nicht verfügbar.",
     "preferences.unsupported": "Dieses Gateway unterstützt den Agenten oder die gewählte Stimme nicht.",
     "preferences.writeFailed": "Die Änderung der Stimmeneinstellung konnte nicht bestätigt werden.",
@@ -278,6 +282,7 @@ const UI_LOCALES = {
     "session.title": "Sitzung",
     "settings.activeAgent": "Folgt dem aktiven Fenster: {agent}",
     "settings.agent": "Agent",
+    "settings.agentHelp": "Das Gateway muss den Agenten mit aktiviertem talk-desktop anbieten. Ein festgelegter Agent wird nie automatisch ersetzt.",
     "settings.audio": "Audio",
     "settings.autoAgent": "Automatisch (aktuelles Fenster)",
     "settings.codexEngine": "Verwendet dein ChatGPT-Abo über Codex.",
@@ -317,6 +322,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "The selected audio output is unavailable. The default speaker was not used.",
     "audio.permissionDenied": "Microphone access was denied.",
     "audio.playbackFailed": "Could not play call audio.",
+    "audio.retry": "Enable audio",
     "audio.speak": "Speak and watch the meter. If it stays flat, the microphone is not detecting sound.",
     "audio.stop": "Stop",
     "audio.systemDefault": "System default",
@@ -326,6 +332,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "The selected agent is not eligible for voice.",
     "call.backendMissing": "The GPT Live Voice backend is missing. Enable talk-desktop in Hermes and restart the gateway.",
     "call.closed": "Call ended",
+    "call.codexLogin": "Sign in to Codex again on the gateway, then start a new call.",
     "call.configure": "Configure GPT Live Voice",
     "call.connected": "Connected",
     "call.connecting": "Connecting…",
@@ -341,6 +348,7 @@ const UI_LOCALES = {
     "call.interrupted": "Interrupted. Listening now.",
     "call.listening": "Listening",
     "call.live": "Live",
+    "call.liveAccess": "ChatGPT returned 404. Check whether the signed-in account has access to Live Voice.",
     "call.micFallback": "The selected microphone could not be opened. Using the system default.",
     "call.micMuted": "Microphone muted",
     "call.micOn": "Microphone on",
@@ -354,6 +362,7 @@ const UI_LOCALES = {
     "call.open": "A voice call is already open.",
     "call.personaAbsent": "No agent profile sent to Codex. Name: {name}",
     "call.personaSent": "Agent profile sent to Codex: {name}",
+    "call.profilePlugin": "Enable talk-desktop for this profile on the gateway, or choose another agent.",
     "call.quota": "ChatGPT voice limit reached. No engine was switched.",
     "call.reportedModel": "Model reported by the service: {model}",
     "call.requestedModel": "Requested model: {model}",
@@ -459,6 +468,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "This legacy voice can no longer be imported for this agent.",
     "preferences.legacyUnavailable": "The legacy voice is not selectable in this catalogue.",
     "preferences.loading": "Loading voice preference…",
+    "preferences.localVoice": "Desktop remembers this Hermes voice for this connection and profile. Your Codex choice stays separate.",
     "preferences.missingRoute": "Preferences endpoint is not available on this gateway.",
     "preferences.noLegacy": "No legacy Codex voice to import.",
     "preferences.notCatalogued": "{voice} · not in the current catalogue",
@@ -471,7 +481,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "This runtime does not support selecting a voice per call.",
     "preferences.save": "Save",
     "preferences.stored": "Stored voice choice: {voice}",
-    "preferences.temporary": "Temporary Hermes voice choice; not saved.",
     "preferences.unavailable": "Voice preferences are unavailable on this gateway.",
     "preferences.unsupported": "The agent or voice selection is not supported on this gateway.",
     "preferences.writeFailed": "Could not confirm the voice preference change.",
@@ -502,6 +511,7 @@ const UI_LOCALES = {
     "session.title": "Session",
     "settings.activeAgent": "Follows the active window: {agent}",
     "settings.agent": "Agent",
+    "settings.agentHelp": "The gateway must serve the agent with talk-desktop enabled. A pinned agent is never replaced automatically.",
     "settings.audio": "Audio",
     "settings.autoAgent": "Auto (current window)",
     "settings.codexEngine": "Uses your ChatGPT subscription via Codex.",
@@ -541,6 +551,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "La salida de audio seleccionada no está disponible. No se usó el altavoz predeterminado.",
     "audio.permissionDenied": "Se denegó el acceso al micrófono.",
     "audio.playbackFailed": "No se pudo reproducir el audio de la llamada.",
+    "audio.retry": "Activar el sonido",
     "audio.speak": "Habla y observa el nivel. Si no cambia, el micrófono no detecta sonido.",
     "audio.stop": "Detener",
     "audio.systemDefault": "Predeterminado del sistema",
@@ -550,6 +561,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "El agente seleccionado no está disponible para llamadas.",
     "call.backendMissing": "Falta el backend de GPT Live Voice. Activa talk-desktop en Hermes y reinicia la pasarela.",
     "call.closed": "Llamada finalizada",
+    "call.codexLogin": "Vuelve a iniciar sesión en Codex en la pasarela y reinicia la llamada.",
     "call.configure": "Configurar GPT Live Voice",
     "call.connected": "Conectado",
     "call.connecting": "Conectando…",
@@ -565,6 +577,7 @@ const UI_LOCALES = {
     "call.interrupted": "Interrumpido. Te escucho.",
     "call.listening": "Escuchando",
     "call.live": "En directo",
+    "call.liveAccess": "ChatGPT devolvió un error 404. Comprueba si la cuenta conectada tiene acceso a Live Voice.",
     "call.micFallback": "No se pudo abrir el micrófono seleccionado. Se usa el predeterminado.",
     "call.micMuted": "Micrófono silenciado",
     "call.micOn": "Micrófono activado",
@@ -578,6 +591,7 @@ const UI_LOCALES = {
     "call.open": "Ya hay una llamada de voz en curso.",
     "call.personaAbsent": "No se envió el perfil del agente a Codex. Nombre: {name}",
     "call.personaSent": "Perfil del agente enviado a Codex: {name}",
+    "call.profilePlugin": "Activa talk-desktop para este perfil en la pasarela o elige otro agente.",
     "call.quota": "Se alcanzó el límite de voz de ChatGPT. No se cambió de motor.",
     "call.reportedModel": "Modelo indicado por el servicio: {model}",
     "call.requestedModel": "Modelo solicitado: {model}",
@@ -683,6 +697,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "Esta voz anterior ya no se puede importar para este agente.",
     "preferences.legacyUnavailable": "La voz anterior no se puede seleccionar en este catálogo.",
     "preferences.loading": "Cargando la preferencia de voz…",
+    "preferences.localVoice": "Desktop recuerda la voz de Hermes para esta conexión y perfil sin cambiar la voz de Codex.",
     "preferences.missingRoute": "Esta puerta de enlace no ofrece la ruta de preferencias de voz.",
     "preferences.noLegacy": "No hay una voz anterior de Codex para importar.",
     "preferences.notCatalogued": "{voice} · no está en el catálogo actual",
@@ -695,7 +710,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "Este entorno no permite elegir una voz por llamada.",
     "preferences.save": "Guardar",
     "preferences.stored": "Voz guardada: {voice}",
-    "preferences.temporary": "La selección de voz para Hermes es temporal y no se guarda.",
     "preferences.unavailable": "Las preferencias de voz no están disponibles en esta puerta de enlace.",
     "preferences.unsupported": "El agente o la voz seleccionada no es compatible con esta puerta de enlace.",
     "preferences.writeFailed": "No se pudo confirmar el cambio de la preferencia de voz.",
@@ -726,6 +740,7 @@ const UI_LOCALES = {
     "session.title": "Sesión",
     "settings.activeAgent": "Sigue la ventana activa: {agent}",
     "settings.agent": "Agente",
+    "settings.agentHelp": "La pasarela debe ofrecer el agente con talk-desktop activado. Un agente fijado nunca se sustituye automáticamente.",
     "settings.audio": "Audio",
     "settings.autoAgent": "Automático (ventana actual)",
     "settings.codexEngine": "Usa tu suscripción de ChatGPT a través de Codex.",
@@ -765,6 +780,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "La sortie audio sélectionnée est indisponible. Le haut-parleur par défaut n’a pas été utilisé.",
     "audio.permissionDenied": "L’accès au microphone a été refusé.",
     "audio.playbackFailed": "Impossible de lire l’audio de l’appel.",
+    "audio.retry": "Réactiver le son",
     "audio.speak": "Parlez et regardez le niveau. S’il ne bouge pas, le microphone ne détecte pas de son.",
     "audio.stop": "Arrêter",
     "audio.systemDefault": "Réglage système par défaut",
@@ -774,6 +790,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "L’agent sélectionné n’est pas disponible pour les appels.",
     "call.backendMissing": "Le backend GPT Live Voice est absent. Active talk-desktop dans Hermes, puis redémarre la passerelle.",
     "call.closed": "Appel terminé",
+    "call.codexLogin": "Reconnecte-toi à Codex sur la passerelle, puis relance l’appel.",
     "call.configure": "Configurer GPT Live Voice",
     "call.connected": "Connecté",
     "call.connecting": "Connexion en cours…",
@@ -789,6 +806,7 @@ const UI_LOCALES = {
     "call.interrupted": "Interrompu. Je t’écoute.",
     "call.listening": "À l’écoute",
     "call.live": "En direct",
+    "call.liveAccess": "ChatGPT a répondu 404. Vérifie que le compte connecté a accès à Live Voice.",
     "call.micFallback": "Impossible d’utiliser le microphone choisi. Le microphone par défaut est utilisé.",
     "call.micMuted": "Microphone coupé",
     "call.micOn": "Microphone actif",
@@ -802,6 +820,7 @@ const UI_LOCALES = {
     "call.open": "Un appel vocal est déjà en cours.",
     "call.personaAbsent": "Aucune fiche envoyée à Codex. Nom demandé : {name}",
     "call.personaSent": "Fiche de l’agent envoyée à Codex : {name}",
+    "call.profilePlugin": "Active talk-desktop pour ce profil sur la passerelle ou choisis un autre agent.",
     "call.quota": "Limite vocale ChatGPT atteinte. Le moteur n’a pas changé.",
     "call.reportedModel": "Modèle annoncé par le service : {model}",
     "call.requestedModel": "Modèle demandé : {model}",
@@ -907,6 +926,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "Cette ancienne voix ne peut plus être importée pour cet agent.",
     "preferences.legacyUnavailable": "Cette ancienne voix ne peut pas être sélectionnée dans ce catalogue.",
     "preferences.loading": "Chargement de la préférence vocale…",
+    "preferences.localVoice": "Desktop mémorise cette voix Hermes pour cette connexion et ce profil, sans changer ta voix Codex.",
     "preferences.missingRoute": "Cette passerelle ne propose pas de route pour les préférences vocales.",
     "preferences.noLegacy": "Aucune ancienne voix Codex à importer.",
     "preferences.notCatalogued": "{voice} · absente du catalogue actuel",
@@ -919,7 +939,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "Ce moteur ne permet pas de choisir une voix par appel.",
     "preferences.save": "Enregistrer",
     "preferences.stored": "Voix enregistrée : {voice}",
-    "preferences.temporary": "Le choix de voix pour Hermes est temporaire et n’est pas enregistré.",
     "preferences.unavailable": "Les préférences vocales sont indisponibles sur cette passerelle.",
     "preferences.unsupported": "Cette passerelle ne prend pas en charge cet agent ou cette voix.",
     "preferences.writeFailed": "Impossible de confirmer la modification de la préférence vocale.",
@@ -950,6 +969,7 @@ const UI_LOCALES = {
     "session.title": "Session",
     "settings.activeAgent": "Suit la fenêtre active : {agent}",
     "settings.agent": "Agent",
+    "settings.agentHelp": "La passerelle doit proposer cet agent avec talk-desktop activé. Un agent épinglé n’est jamais remplacé automatiquement.",
     "settings.audio": "Audio",
     "settings.autoAgent": "Auto (fenêtre active)",
     "settings.codexEngine": "Utilise ton abonnement ChatGPT via Codex.",
@@ -989,6 +1009,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "L’uscita audio selezionata non è disponibile. L’altoparlante predefinito non è stato utilizzato.",
     "audio.permissionDenied": "L’accesso al microfono è stato negato.",
     "audio.playbackFailed": "Impossibile riprodurre l’audio della chiamata.",
+    "audio.retry": "Riattiva audio",
     "audio.speak": "Parla e osserva il livello. Se non cambia, il microfono non rileva suoni.",
     "audio.stop": "Interrompi",
     "audio.systemDefault": "Predefinito di sistema",
@@ -998,6 +1019,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "L’agente selezionato non è disponibile per le chiamate.",
     "call.backendMissing": "Manca il backend di GPT Live Voice. Abilita talk-desktop in Hermes e riavvia il gateway.",
     "call.closed": "Chiamata terminata",
+    "call.codexLogin": "Accedi di nuovo a Codex sul gateway e riavvia la chiamata.",
     "call.configure": "Configura GPT Live Voice",
     "call.connected": "Connesso",
     "call.connecting": "Connessione in corso…",
@@ -1013,6 +1035,7 @@ const UI_LOCALES = {
     "call.interrupted": "Interrotto. Ora ascolto.",
     "call.listening": "In ascolto",
     "call.live": "In diretta",
+    "call.liveAccess": "ChatGPT ha restituito un errore 404. Verifica che il tuo account abbia accesso a Live Voice.",
     "call.micFallback": "Impossibile aprire il microfono selezionato. È in uso quello predefinito.",
     "call.micMuted": "Microfono disattivato",
     "call.micOn": "Microfono attivo",
@@ -1026,6 +1049,7 @@ const UI_LOCALES = {
     "call.open": "È già in corso una chiamata vocale.",
     "call.personaAbsent": "Nessun profilo agente inviato a Codex. Nome: {name}",
     "call.personaSent": "Profilo dell’agente inviato a Codex: {name}",
+    "call.profilePlugin": "Attiva talk-desktop per questo profilo sul gateway o scegli un altro agente.",
     "call.quota": "Limite vocale di ChatGPT raggiunto. Il motore non è cambiato.",
     "call.reportedModel": "Modello dichiarato dal servizio: {model}",
     "call.requestedModel": "Modello richiesto: {model}",
@@ -1131,6 +1155,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "La voce precedente non può più essere importata per questo agente.",
     "preferences.legacyUnavailable": "La voce precedente non è selezionabile in questo catalogo.",
     "preferences.loading": "Caricamento della preferenza vocale…",
+    "preferences.localVoice": "Desktop ricorda la voce di Hermes per questa connessione e questo profilo senza cambiare la voce di Codex.",
     "preferences.missingRoute": "Questo gateway non espone l’endpoint delle preferenze vocali.",
     "preferences.noLegacy": "Nessuna voce Codex precedente da importare.",
     "preferences.notCatalogued": "{voice} · non presente nel catalogo attuale",
@@ -1143,7 +1168,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "Questo ambiente non consente di scegliere una voce per singola chiamata.",
     "preferences.save": "Salva",
     "preferences.stored": "Voce salvata: {voice}",
-    "preferences.temporary": "La scelta della voce per Hermes è temporanea e non viene salvata.",
     "preferences.unavailable": "Le preferenze vocali non sono disponibili su questo gateway.",
     "preferences.unsupported": "Questo gateway non supporta l’agente o la voce selezionata.",
     "preferences.writeFailed": "Impossibile confermare la modifica della preferenza vocale.",
@@ -1174,6 +1198,7 @@ const UI_LOCALES = {
     "session.title": "Sessione",
     "settings.activeAgent": "Segue la finestra attiva: {agent}",
     "settings.agent": "Agente",
+    "settings.agentHelp": "Il gateway deve fornire l’agente con talk-desktop attivo. Un agente fissato non viene mai sostituito automaticamente.",
     "settings.audio": "Audio",
     "settings.autoAgent": "Automatico (finestra attiva)",
     "settings.codexEngine": "Usa il tuo abbonamento ChatGPT tramite Codex.",
@@ -1213,6 +1238,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "選択した音声出力先は使用できません。既定のスピーカーには切り替えていません。",
     "audio.permissionDenied": "マイクへのアクセスが拒否されました。",
     "audio.playbackFailed": "通話音声を再生できませんでした。",
+    "audio.retry": "音声を有効にする",
     "audio.speak": "話しながらメーターを確認してください。動かなければ、マイクは音を検出していません。",
     "audio.stop": "停止",
     "audio.systemDefault": "システムの既定",
@@ -1222,6 +1248,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "選択したエージェントは通話に対応していません。",
     "call.backendMissing": "GPT Live Voice のバックエンドがありません。Hermes で talk-desktop を有効にし、ゲートウェイを再起動してください。",
     "call.closed": "通話が終了しました",
+    "call.codexLogin": "ゲートウェイで Codex に再ログインしてから、もう一度通話を開始してください。",
     "call.configure": "GPT Live Voice を設定",
     "call.connected": "接続済み",
     "call.connecting": "接続中…",
@@ -1237,6 +1264,7 @@ const UI_LOCALES = {
     "call.interrupted": "発話を中断しました。お話しください。",
     "call.listening": "聞き取り中",
     "call.live": "通話中",
+    "call.liveAccess": "ChatGPT が 404 を返しました。ログイン中のアカウントで Live Voice を利用できるか確認してください。",
     "call.micFallback": "選択したマイクを使えないため、システムの既定のマイクを使用します。",
     "call.micMuted": "マイクをミュートしました",
     "call.micOn": "マイクを有効にしました",
@@ -1250,6 +1278,7 @@ const UI_LOCALES = {
     "call.open": "すでに通話中です。",
     "call.personaAbsent": "エージェントのプロフィールは Codex に送信されていません。名前：{name}",
     "call.personaSent": "Codex に送信したエージェントのプロフィール：{name}",
+    "call.profilePlugin": "ゲートウェイでこのプロファイルの talk-desktop を有効にするか、別のエージェントを選んでください。",
     "call.quota": "ChatGPT の音声利用上限に達しました。エンジンは切り替えていません。",
     "call.reportedModel": "サービスが報告したモデル：{model}",
     "call.requestedModel": "要求したモデル：{model}",
@@ -1355,6 +1384,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "以前の声はこのエージェントにインポートできなくなりました。",
     "preferences.legacyUnavailable": "以前の声はこのカタログから選べません。",
     "preferences.loading": "声の設定を読み込み中…",
+    "preferences.localVoice": "Desktop はこの接続とプロファイルごとに Hermes の声を記憶します。Codex の声は変わりません。",
     "preferences.missingRoute": "このゲートウェイには音声設定用のエンドポイントがありません。",
     "preferences.noLegacy": "インポートできる以前の Codex の声はありません。",
     "preferences.notCatalogued": "{voice} · 現在のカタログにありません",
@@ -1367,7 +1397,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "この実行環境では通話ごとに声を選択できません。",
     "preferences.save": "保存",
     "preferences.stored": "保存済みの声：{voice}",
-    "preferences.temporary": "Hermes で選んだ声は一時的に適用され、保存されません。",
     "preferences.unavailable": "このゲートウェイでは音声設定を利用できません。",
     "preferences.unsupported": "このゲートウェイは指定のエージェントまたは声に対応していません。",
     "preferences.writeFailed": "声の設定の変更を確認できませんでした。",
@@ -1398,6 +1427,7 @@ const UI_LOCALES = {
     "session.title": "セッション",
     "settings.activeAgent": "現在のウィンドウに従う：{agent}",
     "settings.agent": "エージェント",
+    "settings.agentHelp": "ゲートウェイでエージェントを公開し、talk-desktop を有効にしてください。固定したエージェントが自動で切り替わることはありません。",
     "settings.audio": "オーディオ",
     "settings.autoAgent": "自動（現在のウィンドウ）",
     "settings.codexEngine": "Codex 経由で ChatGPT サブスクリプションを使用します。",
@@ -1437,6 +1467,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "Выбранное устройство вывода звука недоступно. Динамик по умолчанию не использовался.",
     "audio.permissionDenied": "Доступ к микрофону отклонён.",
     "audio.playbackFailed": "Не удалось воспроизвести звук звонка.",
+    "audio.retry": "Включить звук",
     "audio.speak": "Говорите и следите за индикатором. Если он не меняется, микрофон не улавливает звук.",
     "audio.stop": "Остановить",
     "audio.systemDefault": "По умолчанию в системе",
@@ -1446,6 +1477,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "Выбранный агент недоступен для голосовых звонков.",
     "call.backendMissing": "Серверная часть GPT Live Voice отсутствует. Включите talk-desktop в Hermes и перезапустите шлюз.",
     "call.closed": "Звонок завершён",
+    "call.codexLogin": "Снова войдите в Codex на шлюзе и начните звонок заново.",
     "call.configure": "Настроить GPT Live Voice",
     "call.connected": "Подключено",
     "call.connecting": "Подключение…",
@@ -1461,6 +1493,7 @@ const UI_LOCALES = {
     "call.interrupted": "Речь прервана. Слушаю.",
     "call.listening": "Слушает",
     "call.live": "На связи",
+    "call.liveAccess": "ChatGPT вернул ошибку 404. Проверьте, есть ли у текущего аккаунта доступ к Live Voice.",
     "call.micFallback": "Не удалось открыть выбранный микрофон. Используется системный микрофон.",
     "call.micMuted": "Микрофон выключен",
     "call.micOn": "Микрофон включён",
@@ -1474,6 +1507,7 @@ const UI_LOCALES = {
     "call.open": "Голосовой звонок уже идёт.",
     "call.personaAbsent": "Профиль агента не отправлен в Codex. Имя: {name}",
     "call.personaSent": "Профиль агента отправлен в Codex: {name}",
+    "call.profilePlugin": "Включите talk-desktop для этого профиля на шлюзе или выберите другого агента.",
     "call.quota": "Достигнут лимит голосового режима ChatGPT. Движок не переключён.",
     "call.reportedModel": "Модель по данным сервиса: {model}",
     "call.requestedModel": "Запрошенная модель: {model}",
@@ -1579,6 +1613,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "Для этого агента больше нельзя импортировать прежний голос.",
     "preferences.legacyUnavailable": "Прежний голос нельзя выбрать в текущем каталоге.",
     "preferences.loading": "Загрузка настройки голоса…",
+    "preferences.localVoice": "Desktop запоминает голос Hermes для этого подключения и профиля. Голос Codex не меняется.",
     "preferences.missingRoute": "На этом шлюзе нет маршрута для настроек голоса.",
     "preferences.noLegacy": "Нет прежнего голоса Codex для импорта.",
     "preferences.notCatalogued": "{voice} · отсутствует в текущем каталоге",
@@ -1591,7 +1626,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "Эта среда не позволяет выбирать голос для каждого звонка.",
     "preferences.save": "Сохранить",
     "preferences.stored": "Сохранённый голос: {voice}",
-    "preferences.temporary": "Выбор голоса Hermes временный и не сохраняется.",
     "preferences.unavailable": "Настройки голоса на этом шлюзе недоступны.",
     "preferences.unsupported": "Этот шлюз не поддерживает агента или выбранный голос.",
     "preferences.writeFailed": "Не удалось подтвердить изменение настройки голоса.",
@@ -1622,6 +1656,7 @@ const UI_LOCALES = {
     "session.title": "Сеанс",
     "settings.activeAgent": "Следует за активным окном: {agent}",
     "settings.agent": "Агент",
+    "settings.agentHelp": "Агент должен быть доступен на шлюзе с включённым talk-desktop. Закреплённый агент не заменяется автоматически.",
     "settings.audio": "Аудио",
     "settings.autoAgent": "Авто (текущее окно)",
     "settings.codexEngine": "Использует подписку ChatGPT через Codex.",
@@ -1661,6 +1696,7 @@ const UI_LOCALES = {
     "audio.outputUnavailable": "所选音频输出不可用。未使用默认扬声器。",
     "audio.permissionDenied": "麦克风访问请求被拒绝。",
     "audio.playbackFailed": "无法播放通话音频。",
+    "audio.retry": "启用声音",
     "audio.speak": "说话并观察音量条。如果音量条没有变化，说明麦克风没有检测到声音。",
     "audio.stop": "停止",
     "audio.systemDefault": "系统默认",
@@ -1670,6 +1706,7 @@ const UI_LOCALES = {
     "call.agentUnavailable": "所选智能体不支持语音通话。",
     "call.backendMissing": "缺少 GPT Live Voice 后端。请在 Hermes 中启用 talk-desktop，然后重启网关。",
     "call.closed": "通话已结束",
+    "call.codexLogin": "请在网关上重新登录 Codex，然后再拨打电话。",
     "call.configure": "配置 GPT Live Voice",
     "call.connected": "已连接",
     "call.connecting": "正在连接…",
@@ -1685,6 +1722,7 @@ const UI_LOCALES = {
     "call.interrupted": "已打断。正在聆听。",
     "call.listening": "正在聆听",
     "call.live": "通话中",
+    "call.liveAccess": "ChatGPT 返回了 404 错误。请检查当前账号能否使用 Live Voice。",
     "call.micFallback": "无法打开所选麦克风，正在使用系统默认麦克风。",
     "call.micMuted": "麦克风已静音",
     "call.micOn": "麦克风已开启",
@@ -1698,6 +1736,7 @@ const UI_LOCALES = {
     "call.open": "已有语音通话正在进行。",
     "call.personaAbsent": "未向 Codex 发送智能体资料。名称：{name}",
     "call.personaSent": "已向 Codex 发送智能体资料：{name}",
+    "call.profilePlugin": "请在网关上为此配置启用 talk-desktop，或选择其他智能体。",
     "call.quota": "已达到 ChatGPT 语音用量上限。未切换引擎。",
     "call.reportedModel": "服务报告的模型：{model}",
     "call.requestedModel": "请求的模型：{model}",
@@ -1803,6 +1842,7 @@ const UI_LOCALES = {
     "preferences.importUnavailable": "无法再为此智能体导入以前保存的语音偏好。",
     "preferences.legacyUnavailable": "当前目录中无法选择这个旧版语音。",
     "preferences.loading": "正在加载语音偏好…",
+    "preferences.localVoice": "Desktop 会为此连接和配置单独记住 Hermes 语音，不会更改 Codex 语音。",
     "preferences.missingRoute": "此网关未提供语音偏好接口。",
     "preferences.noLegacy": "没有可导入的旧版 Codex 语音。",
     "preferences.notCatalogued": "{voice} · 不在当前目录中",
@@ -1815,7 +1855,6 @@ const UI_LOCALES = {
     "preferences.runtimeUnsupported": "此运行环境不支持为每次通话单独选择语音。",
     "preferences.save": "保存",
     "preferences.stored": "已保存的语音：{voice}",
-    "preferences.temporary": "Hermes 语音选择仅临时生效，不会保存。",
     "preferences.unavailable": "此网关上的语音偏好不可用。",
     "preferences.unsupported": "此网关不支持该智能体或所选语音。",
     "preferences.writeFailed": "无法确认语音偏好已更改。",
@@ -1846,6 +1885,7 @@ const UI_LOCALES = {
     "session.title": "会话",
     "settings.activeAgent": "跟随当前窗口：{agent}",
     "settings.agent": "智能体",
+    "settings.agentHelp": "网关必须提供此智能体并启用 talk-desktop。已固定的智能体不会被自动替换。",
     "settings.audio": "音频",
     "settings.autoAgent": "自动（当前窗口）",
     "settings.codexEngine": "通过 Codex 使用你的 ChatGPT 订阅。",
@@ -2048,7 +2088,20 @@ const bareRouteFailure = error => {
   return ((!Number.isFinite(status) || status === 404) && /^not found$/i.test(detail)) ||
     ((!Number.isFinite(status) || status === 405) && /^method not allowed$/i.test(detail))
 }
+// Only classify known failures. A provider detail quoting a status is not a missing route.
+const voiceDiagnostic = error => {
+  const status = httpStatus(error)
+  const detail = httpDetail(error)
+  if ((!Number.isFinite(status) || status === 404) && typeof detail === 'string' && /^plugin not found$/i.test(detail.trim())) return 'call.profilePlugin'
+  if (status === 400 && (detail?.code ?? error?.code ?? detail) === 'PROFILE_UNAVAILABLE') return 'call.agentUnavailable'
+  const message = httpMessage(error)
+  if (/\btoken_revoked\b/i.test(message)) return 'call.codexLogin'
+  if ((status === 404 || /\b404\b/.test(message)) && /\/codex\/realtime\/calls\b/i.test(message)) return 'call.liveAccess'
+  return null
+}
 const backendHint = (error, locale) => {
+  const key = voiceDiagnostic(error)
+  if (key) return uiMessage(locale, key)
   if (bareRouteFailure(error)) return uiMessage(locale, 'call.backendMissing')
   return httpMessage(error)
 }
@@ -2858,7 +2911,7 @@ function _runDelegation(ctx, dc, itemId, req, voiceContext, call) {
 // ── Barge-in (estado de módulo: lo escriben los eventos y lo lee el medidor) ──
 let currentBotTurnId = ''
 let _lastBargeAt = 0
-let _liveRefs = null  // { pc, audioEl, rest, threadId } — set por startLive
+let _liveRefs = null  // { pc, restartPlayback, rest, threadId } — set por startLive
 
 function doBargeIn(buffer) {
   const now = Date.now()
@@ -2872,7 +2925,7 @@ function doBargeIn(buffer) {
   try {
     if (refs && refs.pc) refs.pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'audio') s.track.enabled = true })
   } catch {}
-  try { if (refs && refs.audioEl) { refs.audioEl.pause(); refs.audioEl.currentTime = 0; refs.audioEl.play().catch(() => {}) } } catch {}
+  refs?.restartPlayback?.()
   bus.set({ spkBot: false, remoteLevel: 0, remBands: null })
   pushTranscript('sys', uiMessage(_localCall?.uiLocale, 'call.interrupted'))
   if (!refs?.threadId || !hadTurn) return
@@ -2906,6 +2959,14 @@ function attachRemoteAudio(event, outputId, onEnded) {
     return disposed
   }
   track.addEventListener?.('ended', ended, { once: true })
+  // On retry, call play() in the click handler while user activation is live.
+  // Only a successfully routed element can reach this function from the UI.
+  const play = async () => {
+    if (retired()) return 'disposed'
+    try { await element.play() }
+    catch { return retired() ? 'disposed' : 'playback' }
+    return retired() ? 'disposed' : 'playing'
+  }
   const ready = (async () => {
     // Let the call retire its old element and claim this binding before playback.
     await Promise.resolve()
@@ -2914,12 +2975,9 @@ function attachRemoteAudio(event, outputId, onEnded) {
       try { await element.setSinkId(outputId) }
       catch { return retired() ? 'disposed' : 'output' }
     }
-    if (retired()) return 'disposed'
-    try { await element.play() }
-    catch { return retired() ? 'disposed' : 'playback' }
-    return retired() ? 'disposed' : 'playing'
+    return play()
   })()
-  return { stream, element, ready, receiver: event.receiver, dispose }
+  return { stream, element, ready, play, receiver: event.receiver, dispose }
 }
 
 function startVoicePreview({endpoint, snapshot, voice, outputId, current}, finished) {
@@ -3235,6 +3293,8 @@ const voicePreferenceCode = error => httpDetail(error)?.code ?? error?.code
 function voicePreferenceMessageKey(error, operation) {
   const status = httpStatus(error)
   const code = voicePreferenceCode(error)
+  const diagnostic = voiceDiagnostic(error)
+  if (diagnostic) return diagnostic
   if (status === 409) {
     if (code === 'LIVE_BUSY') return 'preferences.busy'
     if (code === 'PREFERENCE_OWNER_MISMATCH') return 'preferences.ownerChanged'
@@ -3278,8 +3338,9 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
   let remoteMeterNodes = []
   let remoteAnalyser = null, remoteRtpLevel = 0
   const clearRemoteAudio = (resetDisplay = false) => {
+    call.retryAudio = null
     call.playingRemote = null
-    if (_liveRefs && _liveRefs.pc === pc) _liveRefs.audioEl = null
+    if (_liveRefs && _liveRefs.pc === pc) _liveRefs.restartPlayback = null
     try { remoteAudio?.dispose() } catch {}
     remoteAudio = null
     for (const node of remoteMeterNodes) { try { node.disconnect() } catch {} }
@@ -3387,7 +3448,10 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     let sess, preference
     if (codex) {
       try { preference = await readVoicePreference(endpoint) }
-      catch (error) { throw new Error(uiMessage(uiLocale, voicePreferenceMessageKey(error, 'read'))) }
+      catch (error) {
+        if (voiceDiagnostic(error)) throw error
+        throw new Error(uiMessage(uiLocale, voicePreferenceMessageKey(error, 'read')))
+      }
       if (closed) return handle
       if (!endpoint.isCurrent()) throw voiceRouteError()
       if (review && (preference.initialItemsVersion !== 1 || preference.ownerId !== review.ownerId ||
@@ -3451,7 +3515,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     opening?.step('opening.rtc', 15000)
     pc = new RTCPeerConnection()
     stream.getTracks().forEach(t => pc.addTrack(t, stream))
-    _liveRefs = { pc, audioEl: null, rest: endpoint.rest }
+    _liveRefs = { pc, restartPlayback: null, rest: endpoint.rest }
 
     // canal de eventos: transcripción en vivo + llamadas a tools
     dc = pc.createDataChannel('oai-events')
@@ -3525,15 +3589,33 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       if (!binding) return
       clearRemoteAudio(Boolean(remoteAudio))
       remoteAudio = binding
-      binding.ready.then(state => {
+      const playbackResult = state => {
         if (closed || remoteAudio !== binding) return
         if (state === 'playing') {
           call.playingRemote = binding
           if (call.outputBuffer) call.outputBuffer.audibleSince ??= performance.now()
-          if (_liveRefs?.pc === pc) _liveRefs.audioEl = binding.element
+          if (_liveRefs?.pc === pc) _liveRefs.restartPlayback = () => {
+            if (closed || remoteAudio !== binding || call.playingRemote !== binding) return
+            call.playingRemote = null
+            try { binding.element.pause(); binding.element.currentTime = 0 } catch {}
+            binding.play().then(playbackResult)
+          }
           log('audio del bot conectado')
-        } else if (state !== 'disposed') notice(state)
-      })
+        } else if (state !== 'disposed') {
+          if (state === 'playback') {
+            const retry = () => {
+              if (closed || remoteAudio !== binding || call.retryAudio !== retry) return
+              call.retryAudio = null
+              binding.play().then(playbackResult)
+              bus.set({})
+            }
+            call.retryAudio = retry
+            bus.set({})
+          }
+          notice(state)
+        }
+      }
+      binding.ready.then(playbackResult)
       // Metering is independent of playback; WebRTC stats remain available.
       try {
         const an = audioCtx.createAnalyser(); an.fftSize = 256
@@ -3610,6 +3692,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
         if (status === 409 && code !== 'LIVE_BUSY' && !closed) {
           try { await readVoicePreference(endpoint) } catch {}
         }
+        if (voiceDiagnostic(error)) throw error
         if (status === 409 || status === 400 || status === 422 || (status === 503 && code === 'PREFERENCES_UNAVAILABLE')) {
           throw new Error(uiMessage(uiLocale, voicePreferenceMessageKey(error, 'read')))
         }
@@ -4150,12 +4233,17 @@ const voiceChoiceLabel = ({ label, sessionSelectable }, locale) => sessionSelect
   : sessionSelectable === 'unknown' ? uiMessage(locale, 'catalog.voiceUnknown', {voice: label}) : label
 
 let windowVoiceSettings
-let hermesTemporaryVoice
+// A local UI setting, not a Codex preference or an account-level voice.
+const hermesVoiceKey = endpoint => 'realtimeVoice.v1.' + JSON.stringify([endpoint.connectionId, endpoint.profile])
 function initialVoiceSettings(ctx) {
   return windowVoiceSettings ??= { profile: ctx.storage.get(KEY_PROFILE) || '',
     engine: ctx.storage.get(KEY_ENGINE) === 'hermes' ? 'hermes' : 'codex' }
 }
-const hermesVoiceFor = endpoint => effVoiceFor('hermes', sameVoiceOwner(hermesTemporaryVoice?.endpoint, endpoint) ? hermesTemporaryVoice?.id : null)
+function hermesVoiceFor(ctx, endpoint) {
+  let id
+  try { id = endpoint && ctx.storage.get(hermesVoiceKey(endpoint)) } catch { return 'marin' }
+  return typeof id === 'string' ? effVoiceFor('hermes', id) : 'marin'
+}
 
 function micErrorKey(error) {
   return error?.name === 'NotAllowedError' ? 'audio.permissionDenied'
@@ -4201,7 +4289,8 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
   const voiceGroups = voiceGroupsFor(engine, capabilities.snapshot?.voices.items, uiLocale)
   const voiceSelectValue = codex ? codexVoiceValue : id => id
   const options = new Map(voiceGroups.flatMap(group => group.voices).map(option => [voiceSelectValue(option.id), option]))
-  const visibleVoice = codex ? (currentDraft ? currentDraft.id : stored?.desiredVoiceId) : hermesVoiceFor(endpoint)
+  const [saveIssue, setSaveIssue] = useState(null)
+  const visibleVoice = codex ? (currentDraft ? currentDraft.id : stored?.desiredVoiceId) : hermesVoiceFor(ctx, endpoint)
   const selectedValue = voiceSelectValue(visibleVoice)
   const selectedOption = options.get(selectedValue)
   const missingVoice = codex && !!visibleVoice && !selectedOption
@@ -4220,7 +4309,11 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
       if (value === PROVIDER_DEFAULT_VOICE && canSelectDefault) setDraft({ scope, snapshot: stored, id: null })
       else if (option && canSelectVoice(option)) setDraft({ scope, snapshot: stored, id: option.id })
     } else if (option && canSelectVoice(option)) {
-      hermesTemporaryVoice = { endpoint, id: option.id }
+      const key = hermesVoiceKey(endpoint)
+      try {
+        ctx.storage.set(key, option.id)
+        setSaveIssue(ctx.storage.get(key) === option.id ? null : scope)
+      } catch { setSaveIssue(scope) }
       redraw(n => n + 1)
     }
   }
@@ -4362,7 +4455,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
   const voiceHelp = codex ? [
     voiceGroups.some(group => group.label !== null) && voiceLanguageHint(uiLocale),
     ...notes.filter(modelNote).map(({text}) => text),
-  ].filter(Boolean).join('\n') : msg('preferences.temporary')
+  ].filter(Boolean).join('\n') : msg('preferences.localVoice')
 
   return jsxs('div', { style: { display: 'flex', flexDirection: 'column', width: '100%' }, children: [
     jsxs('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }, children: [
@@ -4377,7 +4470,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
       jsx(VoiceUiLocaleSelect, { choice: readUiLocaleChoice(ctx.storage), locale: uiLocale, onChange: chooseUiLocale, style: trigStyle }),
     ] }),
     jsxs('div', { style: field, children: [
-      jsx('div', { style: label, children: msg('settings.agent') }),
+      fieldLabel('settings.agent', msg('settings.agentHelp')),
       jsxs(Select, { value: profile === '' ? '__auto' : profile, onValueChange: chooseProfile, children: [
         jsx(SelectTrigger, { style: trigStyle, 'aria-label': msg('settings.agent'), children: jsx(SelectValue, { style: valStyle }) }),
         jsxs(SelectContent, { children: [
@@ -4428,6 +4521,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
           })
         ] })
       ] }),
+      !codex && saveIssue && saveIssue === scope && jsx('div', {role:'alert', children:msg('preferences.writeFailed')}),
       codex && jsx('div', { style: { fontSize: 11, color: 'var(--ui-text-tertiary)' }, children: [
         jsxs('div', { role: 'status', children: [
           stored && jsx('div', { children: msg('preferences.stored', {voice: storedLabel}) }),
@@ -5388,7 +5482,7 @@ function ComposerLiveButton({ ctx }) {
       const endpoint = review?.endpoint ?? voiceEndpoint(profile)
       const micId = ctx.storage.get(KEY_MIC) || ''
       const outId = ctx.storage.get(KEY_OUT) || ''
-      await opening.wait(startLive(ctx, { review, endpoint, profileSelection: profile, scopedVoice: engine === 'hermes' ? hermesVoiceFor(endpoint) : undefined,
+      await opening.wait(startLive(ctx, { review, endpoint, profileSelection: profile, scopedVoice: engine === 'hermes' ? hermesVoiceFor(ctx, endpoint) : undefined,
         micId, outId, engine, uiLocale, opening, log: () => {},
         onHandle: handle => { opening.handle = handle; window.__talkLiveHandle = handle } }))
     } catch (e) {
@@ -5396,7 +5490,7 @@ function ComposerLiveButton({ ctx }) {
       let m = e?.cause === 'voice-route' ? msg('call.gatewayLost') : backendHint(e, uiLocale)
       if (m.includes('LIVE_SIN_QUOTA')) m = msg('call.quota')
       else if (m.includes('LIVE_HANDOFF_NO_SOPORTADO')) m = msg('call.noHandoff')
-      opening.fail(m.slice(0, 240))
+      opening.fail(m.slice(0, 240), voiceDiagnostic(e) ?? 'opening.failed')
     } finally { review?.finish?.() }
   }
 
@@ -5419,6 +5513,8 @@ function ComposerLiveButton({ ctx }) {
         role:busy ? 'status' : 'alert', style:{fontSize:11, lineHeight:1.2, maxWidth:145, overflowWrap:'anywhere'},
         children:busy ? msg(s.opening) + '…' : msg(s.openingIssue.reason, {step:msg(s.openingIssue.phase)}),
       }),
+      live && _localCall?.retryAudio && jsx(Button, {type:'button', size:'sm', variant:'outline',
+        onClick:_localCall.retryAudio, children:msg('audio.retry')}),
       s.live && s.history && jsx('span', {role:'status', style:{fontSize:11,maxWidth:125,lineHeight:1.2}, children:msg(s.history)}),
       reviewTask && jsxs(Popover, {children:[
         jsx(PopoverTrigger, {asChild:true, children:jsx(Button, {type:'button', size:'sm', variant:'outline',
