@@ -6,7 +6,7 @@ import hashlib
 import logging
 import time
 from collections import OrderedDict
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -134,6 +134,35 @@ class CapabilityCatalog:
         self._revoked = set()
         self._refreshing = set()
 
+    def _revoke_home(self, home):
+        # Fence other models and launchers immediately, before teardown or a
+        # slow (possibly failing) digest can delay publication of the refusal.
+        with self._lock:
+            for key in tuple(self._saved):
+                if key[0] == home:
+                    self._saved.pop(key)
+            self._revoked.update(probe for key, probe in self._pending.items() if key[0] == home)
+
+    def _probe(self, home, binary, launcher, model, open_probe):
+        # Open before launch. Only the single-flight leader starts a worker;
+        # join it before closing the file, even if initialization fails.
+        with launcher.open("rb") as artifact, ThreadPoolExecutor(max_workers=1) as pool:
+            digest = pool.submit(hashlib.file_digest, artifact, "sha256")
+            version, values = None, _unobserved(model)
+            try:
+                # Even an unchanged native launcher may wrap a different child.
+                with closing(open_probe(str(Path(binary).absolute()))) as transport:
+                    version = transport.version
+                    values = discover(transport, model)
+                    if values["voices"]["status"] == "auth_required":
+                        self._revoke_home(home)
+            except CodexRpcError as exc:
+                if exc.code == 401:  # initialization can also refuse access
+                    self._revoke_home(home)
+            except (OSError, RuntimeError, ValueError):
+                pass  # do not leak raw CLI errors, paths, or metadata payloads
+            return version, digest.result().hexdigest(), values
+
     def get(self, home, binary, model, open_probe, *, refresh=False) -> Capabilities:
         stamp = _stamp(binary)
         key = (home, stamp, model)
@@ -154,20 +183,9 @@ class CapabilityCatalog:
             values = _unobserved(model)
             if stamp is not None:
                 try:
-                    # Check bytes, not just file metadata. A native launcher
-                    # can still be a wrapper, so recheck its child's RPCs too.
-                    with stamp[0].open("rb") as artifact:
-                        digest = hashlib.file_digest(artifact, "sha256").hexdigest()
-                    with closing(open_probe(str(Path(binary).absolute()))) as transport:
-                        version = transport.version
-                        values = discover(transport, model)
-                except CodexRpcError as exc:
-                    # The initialization handshake can also return a 401.
-                    if exc.code == 401:
-                        values = _unobserved(model, "auth_required")
+                    version, digest, values = self._probe(home, binary, stamp[0], model, open_probe)
                 except (OSError, RuntimeError, ValueError):
-                    pass  # do not leak raw CLI errors, paths, or metadata payloads
-            denied = values["voices"]["status"] == "auth_required"
+                    pass  # no publication of child metadata without a complete digest
             changed = _stamp(binary) != stamp
             if changed:
                 version = digest = None
@@ -176,13 +194,6 @@ class CapabilityCatalog:
                 version = None
             now = self._clock()
             with self._lock:
-                if denied:
-                    # Invalidate even probes begun before this refusal for another
-                    # model or binary in the same authenticated Hermes home.
-                    for old_key in tuple(self._saved):
-                        if old_key[0] == home:
-                            self._saved.pop(old_key)
-                    self._revoked.update(probe for probe_key, probe in self._pending.items() if probe_key[0] == home)
                 revoked = pending in self._revoked
                 if revoked:
                     values = _unobserved(model, "auth_required")
@@ -225,4 +236,3 @@ class CapabilityCatalog:
                             source={"kind": "isolatedAppServer", "codexVersion": version, "launcherSha256": digest,
                                     "accountVerified": False}, observedAt=_time(observed), expiresAt=_time(expires),
                             stale=observed >= expires, **values)
-

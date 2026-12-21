@@ -1,4 +1,4 @@
-"""talk-desktop — Live Voice duplex nativo para Hermes Desktop.
+"""talk-desktop — GPT Live Voice duplex nativo para Hermes Desktop.
 
 El backend del plugin (routes de mint) vive en ``dashboard/plugin_api.py``;
 este paquete no registra tools ni hooks — solo necesita existir pa que el

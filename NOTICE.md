@@ -1,16 +1,20 @@
 # Notices
 
-## Original project
-
-Hermes GPT Live Voices continues [Hermes Live Voice by Synero](https://github.com/Synero/hermes-live-voice).
-The original project's MIT license and copyright notice are in [LICENSE](LICENSE).
+GPT Live Voice is an independent fork maintained by
+[xavsbl](https://github.com/xavsbl/hermes-gpt-live-voices). It is based on
+[Synero’s hermes-live-voice](https://github.com/Synero/hermes-live-voice)
+under the MIT License. See `LICENSE` for the original copyright notice.
+GPT Live Voice is not an official OpenAI product.
 
 ## Third-party code
 
-The plugin bundles parts of [hermes-talk](https://github.com/TheSmokeDev/hermes-talk)
-by SmokeDev and contributors under the MIT License. The files in
-`dashboard/talk_vendor/` retain their upstream headers. A separate hermes-talk
-installation is not required. The plugin always uses its bundled `talk_auth`.
+This plugin bundles a fallback copy of parts of **hermes-talk**
+(https://github.com/TheSmokeDev/hermes-talk), by TheSmokeDev and contributors,
+under the MIT License. The bundled files live in `dashboard/talk_vendor/` and
+keep their upstream copyright headers.
+
+A fresh install does not require `hermes-talk`. The plugin can use compatible
+modules from it when installed, but keeps the bundled auth module pinned.
 
 ```text
 MIT License
@@ -39,7 +43,6 @@ SOFTWARE.
 ## Preview input
 
 `dashboard/live/preview-stimulus.mp3` is a synthetic reading of the plugin's
-fixed preview sentence, made offline using Flite's `slt` voice through FFmpeg.
-It is transmitted as input to GPT-Live only; the user hears the selected
-GPT-Live voice, never the stimulus. No Flite or FFmpeg code is bundled.
-
+fixed test sentence, made offline using Flite's `slt` voice through FFmpeg.
+It is transmitted as input to GPT-Live and is not played to the user. No Flite
+or FFmpeg code is bundled.

@@ -49,7 +49,8 @@ def _require_runtime_voice(request, voice: str) -> None:
 
 def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona: str,
               instructions: str, client_managed: bool, agent_model: str | None,
-              live_model: str = CODEX_LIVE_MODEL, managed: bool = False) -> dict:
+              live_model: str = CODEX_LIVE_MODEL, managed: bool = False,
+              initial_items: list[dict[str, str]] | None = None, identity: str | None = None) -> dict:
     # Leave time for teardown before Hermes' hosted 60s REST proxy can time out.
     deadline = time.monotonic() + 48
 
@@ -66,13 +67,17 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
     def request(method, params, timeout):
         return transport.request(method, params, timeout=budget(timeout))
 
-    if voice and session_voice_support(transport.version, live_model) != "supported":
+    qualified = session_voice_support(transport.version, live_model) == "supported"
+    if voice and not qualified:
         if managed:
             raise PreferenceError(422, "VOICE_UNSUPPORTED")
         raise RuntimeError(
             "LIVE_VOICE_UNSUPPORTED: explicit session voice requires the qualified Codex 0.173.0 runtime "
             "and the qualified Live model. No voice was substituted."
         )
+    supports_items = managed and client_managed and qualified
+    if initial_items is not None and not supports_items:
+        raise PreferenceError(422, "CONTEXT_UNAVAILABLE")
     _require_chatgpt(request)
     if managed and voice:
         _require_runtime_voice(request, voice)
@@ -99,6 +104,15 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
         "clientManagedHandoffs": client_managed,
         "delegationAckFiller": True,
     }
+    if client_managed:
+        # Hermes supplies the identity. Do not mix in unrelated Codex workspace history.
+        params["includeStartupContext"] = False
+    # V3 WebRTC serializes this developer message as session.initial_items input_text,
+    # independently of session.instructions. Never count it as a shared chat turn.
+    if supports_items and identity:
+        params["initialItems"] = [{"role": "developer", "text": identity}, *(initial_items or [])]
+    elif initial_items is not None:
+        params["initialItems"] = initial_items
     if voice:
         params["voice"] = voice
 
@@ -113,12 +127,22 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
             start_thread()
             break
         except CodexRpcError as exc:
+            if initial_items is not None:
+                # One consent, one submission. Never retry with less context or a new thread.
+                raise PreferenceError(422, "CONTEXT_UNAVAILABLE") from None
             low = str(exc).lower()
+            if "usage limit" in low or "hit your usage" in low:
+                raise RuntimeError(
+                    "LIVE_SIN_QUOTA: Codex reports a ChatGPT usage limit. No alternate engine was selected."
+                ) from None
+            name = _rejected_field_name(str(exc))
+            norm = (name or "").replace("_", "").lower()
+            if managed and norm == "voice" and voice:
+                raise PreferenceError(422, "VOICE_UNSUPPORTED") from None
+            if "initialItems" in params:
+                # Identity-only opens also carry private context. Do not retry or echo it.
+                raise PreferenceError(422, "CONTEXT_UNAVAILABLE") from None
             if "unknown field" in low:
-                name = _rejected_field_name(str(exc))
-                norm = (name or "").replace("_", "").lower()
-                if managed and norm == "voice" and voice:
-                    raise PreferenceError(422, "VOICE_UNSUPPORTED") from exc
                 if norm == "clientmanagedhandoffs" and "clientManagedHandoffs" in params:
                     if client_managed:
                         raise RuntimeError(
@@ -139,10 +163,6 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
                     f"codex live: el app-server rechazó el campo {shown} de thread/realtime/start "
                     f"y no se puede omitir: {str(exc)[:200]}"
                 ) from exc
-            if "usage limit" in low or "hit your usage" in low:
-                raise RuntimeError(
-                    "LIVE_SIN_QUOTA: Codex reports a ChatGPT usage limit. No alternate engine was selected."
-                ) from exc
             missing = "thread" in low and any(word in low for word in ("not found", "no such", "not loaded", "missing"))
             already = "already" in low and (not managed or "thread" in low)
             if not missing and not already:
@@ -159,13 +179,20 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
 
     events = call.events
     assert events is not None
-    answer, session_id = events.wait_for_answer(timeout=budget(45))
+    try:
+        answer, session_id = events.wait_for_answer(timeout=budget(45))
+    except RuntimeError:
+        # The asynchronous realtime/error notification may also quote submitted text.
+        if "initialItems" in params:
+            raise PreferenceError(422, "CONTEXT_UNAVAILABLE") from None
+        raise
     result = {"answer": answer, "realtimeSessionId": session_id, "threadId": tid, "version": LIVE_PROTOCOL, "engine": "codex",
               "requestedModel": live_model, "authMode": "chatgpt",
               "handoff": "client" if client_managed else "server"}
+    if initial_items is not None:
+        result["initialItemCount"] = len(initial_items)
     if dropped:
         _log.warning("codex live: app-server no soporta %s (se omitieron)", ", ".join(dropped))
         result["droppedFields"] = dropped
         result["warning"] = "el app-server no soporta: " + ", ".join(dropped) + " (se omitieron)"
     return result
-

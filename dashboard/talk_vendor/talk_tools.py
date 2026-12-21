@@ -21,13 +21,18 @@ def default_talk_tools():
 
 
 def execute_talk_tool(name, arguments, language="en"):
-    value = str(language or "").strip().lower().replace("_", "-")
-    if value.startswith("de"):
+    value = str(language or "").strip().lower().replace("_", "-").split("-", 1)[0]
+    if value == "fr":
+        raise TalkToolError(
+            f"L’outil vocal « {name} » n’est pas disponible ici. "
+            "Pour confier la tâche à l’agent, active « Travailler dans la discussion »."
+        )
+    if value == "de":
         raise TalkToolError(
             f"Das Sprach-Tool '{name}' ist in dieser Installation nicht verfügbar; "
             "verwende 'Im Chat arbeiten' für echte Aufgaben"
         )
-    if not value.startswith("es"):
+    if value != "es":
         raise TalkToolError(
             f"the voice tool '{name}' is not available in this installation; "
             "use 'Work in the chat' for real tasks"

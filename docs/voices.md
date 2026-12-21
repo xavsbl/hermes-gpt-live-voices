@@ -38,4 +38,4 @@ In the default Codex mode, follow-up tasks queue in order for the chat attached 
 
 **Interface language** follows Desktop by default or uses the override you select. It changes labels and status messages, not the selected voice or model-facing language. [Model context language](model-context-language.md) explains the separate language setting used for the call.
 
-The local usage panel reports voice time recorded by the plugin. The Codex plan panel reads the Hermes provider account's usage; it can refer to a different account from the Codex CLI sign-in and is not a voice-only meter.
+Select **Refresh usage** to see a local estimate for the selected profile. The plugin records calls connected for more than four seconds. It uses the reported audio duration, falling back to connected time for each call with missing or zero audio telemetry. It does not need Codex account metadata for this estimate. Older shared JSON counts remain separate for rollback. The Codex plan panel reads the Hermes provider account's usage; it can refer to a different account from the Codex CLI sign-in and is not a voice-only meter.

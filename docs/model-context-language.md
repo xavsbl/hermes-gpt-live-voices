@@ -1,7 +1,11 @@
 # Model context language
 
-In Hermes GPT Live Voices, call context and interface translations are separate. The call context recognizes German (`de`, including `de-DE` and `de-AT`) and Spanish (`es`, including regional tags). The context defaults to English for other or missing locale tags. Changing the plugin's **Interface language** does not change call context, spoken language or voice.
+GPT Live Voice uses English, French, German or Spanish for call instructions, delegation notices and tool replies. Regional tags use their base language. Other or missing tags use English. Changing **Interface language** changes labels, not the voice or the spoken language. The plugin does not translate profile files, chat messages or tool output.
 
-The plugin normalizes the model-facing language to `en`, `es` or `de` when it builds persona guidance, delegation instructions and tool replies. It does not translate your requests, conversations, persona files or the output of tools and agents.
+An older shipped `language_directive.txt`, a blank file or a missing file selects the current built-in directive. Custom text is sent verbatim in every language mode. Preview uses the same neutral English stimulus without an agent persona.
 
-The packaged `language_directive.txt` contains the shipped Spanish, English and German defaults. An older shipped default, a blank file or a missing file still selects the current built-in directive for the resolved language. Other content is treated as a custom override and sent verbatim in every language mode. Preview always uses the same neutral English stimulus without an agent persona.
+## Agent identity
+
+Even without chat history, the plugin can send the selected profile's persona and instructions to OpenAI. The host can also supply caller information, memories and working context when no profile is explicitly selected. Section filters and length limits apply. Project instructions are not the voice profile.
+
+On managed client calls with Codex `0.173.0` and `gpt-live-1.1-codex`, the backend also sends a short developer message when the filtered persona is available. It uses the resolved name, not free-form profile text or chat history. Approved excerpts are separate. The live transcript shows what the plugin submitted, not which instructions the model followed.
