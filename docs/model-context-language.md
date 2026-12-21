@@ -1,6 +1,6 @@
 # Model context language
 
-GPT Live Voice uses English, French, German or Spanish for call instructions, delegation notices and tool replies. Regional tags use their base language. Other or missing tags use English. Changing **Interface language** changes labels, not the voice or the spoken language. The plugin does not translate profile files, chat messages or tool output.
+The renderer reads `navigator.language` for the language of call instructions, delegation notices and tool replies. It supports English, French, German and Spanish. Regional tags use their base language. Other or missing tags use English. Changing **Interface language** changes labels, not the voice or the spoken language. The plugin does not translate profile files, chat messages or tool output.
 
 An older shipped `language_directive.txt`, a blank file or a missing file selects the current built-in directive. Custom text is sent verbatim in every language mode. Preview uses the same neutral English stimulus without an agent persona.
 

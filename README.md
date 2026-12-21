@@ -1,41 +1,70 @@
 # GPT Live Voice for Hermes Desktop
 
-A full-duplex voice plugin for [Hermes Desktop](https://github.com/NousResearch/hermes-agent). Talk to your agent over WebRTC, interrupt a reply, follow the live transcript, and delegate work to your focused Hermes chat. The main engine, GPT-Live 1.1 (`gpt-live-1.1-codex`), runs through the official Codex app-server with a ChatGPT subscription. It does not need a paid OpenAI API key.
+Talk to your Hermes agent, interrupt a spoken reply and follow the live transcript. Ask the agent to do something, and the request can go to the chat where you started the call. That chat keeps its own model, tools and permissions.
 
-[Guide en français](docs/fr.md) · [Voice setup and compatibility](docs/voices.md) · [Update and rollback](docs/update-and-rollback.md) · [Build from source](docs/build.md)
+[**Download 0.3.1**](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1) · [Guide en français](docs/fr.md) · [Voice setup](docs/voices.md) · [Update or remove](docs/update-and-rollback.md) · [Source and tests](docs/build.md)
+
+This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-voices) uses the official Hermes Desktop app without modifying it. The default engine requests GPT-Live 1.1 through Codex with a ChatGPT subscription. It needs no paid OpenAI API key. Calls and previews can use your quota.
 
 ## Requirements
 
-- Official Hermes Agent 1.0.0 or later and [Hermes Desktop](https://hermesagent.com/#downloads). Use their normal update channel.
-- The Hermes profile that serves the plugin must have the `openai-codex` provider signed in. For the GPT-Live voice lane, also sign in to the official Codex CLI with `codex login` on the machine that runs the backend. These sign-ins are separate.
-- An official Codex `0.173.0` executable is required for explicit voice selection and preview. Use [the dedicated executable path](docs/voices.md#codex-version) to keep your normal Codex installation intact. Other compatible runtimes can use the provider's default voice.
+| Component | What you need |
+| --- | --- |
+| Host | Official [Hermes Agent](https://github.com/NousResearch/hermes-agent) and [Hermes Desktop](https://hermesagent.com/#downloads). The manifest requires Agent 1.0.0 or later. A newer version alone does not guarantee support for every feature. |
+| Account | Sign in to `openai-codex` in the serving Hermes profile. Separately, run `codex login` with ChatGPT on the backend machine as the user running Codex. Your account needs access to GPT-Live. |
+| Voice | Use [official Codex 0.173.0](docs/voices.md#codex-version) with `gpt-live-1.1-codex` for explicit voices, preview and chat resume. Codex 0.174.0 removed the session voice selector. A listed voice does not guarantee account access or confirm what you heard. |
+| Devices | Allow Desktop to use the microphone and choose a working audio output. A managed call and a preview share one slot per Hermes data root. |
 
 ## Install
 
-1. In [GitHub Releases](https://github.com/xavsbl/hermes-gpt-live-voices/releases), download the named `talk-desktop-*.zip` asset, not GitHub's automatic source archives. Compare its SHA-256 with the release notes.
-2. Extract into a fresh `<HERMES_HOME>/plugins/talk-desktop` folder. `plugin.yaml` must be at that folder's root. The plugin still uses the technical ID `talk-desktop`. Do not install it over Synero's upstream plugin, which uses the same ID.
-3. Run `hermes plugins doctor talk-desktop --ci`, then `hermes plugins enable talk-desktop` in the serving profile. For an additional agent, enable the plugin in that agent's Hermes profile too. Restart the backend that serves Desktop so it mounts the plugin routes, and use a gateway that publishes the profile you want to call.
-4. In Desktop, open **Hermes Market > Plugins** and enable **GPT Live Voice**. If it is not listed yet, run **Reload desktop plugins**. Look for the microphone button in the chat composer.
+1. Download `talk-desktop-v0.3.1+live.1.1.zip` from the [release](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1%2Blive.1.1), not **Source code**. Compare its [SHA-256](docs/build.md#verify-a-download) with the release notes before extracting it. Hermes and Codex are not bundled.
+2. In the serving profile's Hermes home, extract into a new `plugins/talk-desktop` directory. Check for `plugins/talk-desktop/plugin.yaml` with no extra wrapper folder. If the directory exists, stop and [check the existing installation](docs/update-and-rollback.md). Synero's original plugin uses the same ID. Do not mix the two.
+3. Run these commands in the serving profile. Continue only if the check passes.
 
-If Desktop and its backend run on different machines, install and enable the package on the backend, then put its `desktop/plugin.js` at `<HERMES_HOME>/desktop-plugins/talk-desktop/plugin.js` on the Desktop machine. Reload Desktop plugins there.
+   ```sh
+   hermes plugins doctor talk-desktop --ci
+   hermes plugins enable talk-desktop
+   ```
 
-## Use the plugin
+4. Enable the plugin in each additional profile that needs it. Restart the gateway serving Desktop and make sure it publishes the intended profile. Signing in to a standalone dashboard is not enough.
+5. In **Hermes Market > Plugins**, enable **GPT Live Voice**. Use **Reload desktop plugins** if needed. Look for the microphone in the chat composer. If the controls appear but a route is missing, check the backend profile and restart its gateway, not just Desktop.
 
-- Start a call by clicking the microphone button. There is no background listening, wake word or automatic microphone activation.
-- Open the composer settings to choose the agent, microphone, output device and voice. You can save a Codex voice per Hermes profile or explicitly select the provider default.
-- **Listen** plays a short GPT-Live preview without opening the microphone or saving a preference. It needs a [separate Codex sign-in](docs/voices.md#preview) and can use ChatGPT voice quota.
-- By default, tasks run in the focused Hermes chat with its own tools and model. All settings for the voice engine stay independent of the chat's model settings. An opt-in Codex server-agent mode is also available.
-- If Desktop reports that the route is missing, verify `plugins.enabled` in the serving profile and restart the backend, not just Desktop. A catalogue entry is not a guarantee of account access to that voice.
+On separate machines, install the backend as above. Put `desktop/plugin.js` from the same ZIP at `<HERMES_HOME>/desktop-plugins/talk-desktop/plugin.js` on the Desktop machine and reload plugins. Never copy credentials between machines.
+
+## First call
+
+1. Open a chat. Click the gear **Configure GPT Live Voice** beside the mic. Choose the agent, microphone and output. Select **ChatGPT default** or a compatible Codex voice and click **Save**. This choice belongs to the Hermes profile, not the shared ChatGPT account. **Listen** is an optional [preview with a separate login](docs/voices.md#preview).
+2. Leave **Work in the chat** on to delegate tasks to that chat, or turn it off for conversation only in client mode. This switch does not enable history sharing.
+3. Click the mic and wait for the connection. Ask a question. You can interrupt a reply by speaking. Once connected, click **Live transcript** between mute and the gear. It opens above the button, not in the chat history.
+4. Try a task with chat work enabled. Check the original chat for the result. If the proposed wording differs, use **Review request** and **Send to chat** to approve your original words. The review expires after 30 seconds or when you speak again. **Hang up** also cancels a connection in progress.
 
 ## Continue a chat by voice
 
-By default, the mic does not read chat history. The selected [agent profile](docs/model-context-language.md#agent-identity) can still supply instructions. Open the speech bubble beside the mic when the chat is idle:
+The mic starts without chat history by default. In an idle Codex chat, open the bubble beside it:
 
-- **Choose exchanges** lets you review and share selected pairs with OpenAI for one call.
-- **Auto-resume this chat** sends up to three recent exchanges as text to OpenAI on each mic click in this window. Long messages can be shortened. Completed, non-delegated voice exchanges stay in memory for up to 15 minutes. Switch it off to clear that cache. The filter cannot catch every secret.
-- **Independent call** bypasses history once. To cancel a slow connection, press **Hang up**.
+- **Choose exchanges** shows eligible pairs. Check the selection, then click **Share with GPT-Live and call** to share once with OpenAI.
+- **Auto-resume this chat** adds a green dot. Each mic click in this chat and window sends up to three recent exchanges as text to OpenAI without another preview. Long messages can be shortened. Disable it to clear the temporary spoken history.
+- **Independent call** starts immediately without chat history for that call. No second click is needed.
 
-Resume requires client-managed delegation, a gateway that verifies the chat and supports `session.transcript`, Codex `0.173.0` and `gpt-live-1.1-codex`. Shared excerpts cannot authorize work. When a new request is reworded, **Review request** lets you check the original transcript before sending it to the chat. The [local usage meter](docs/voices.md#local-settings) starts fresh for each profile in 0.3.1.
+Resume requires client delegation and a gateway that verifies the chat owner and supports `session.transcript`. Shared excerpts cannot authorize tasks. [Voice settings and limits](docs/voices.md) cover the queue, account usage and optional server delegation.
+
+## Privacy and data flow
+
+There is no wake word or background listening. **Without history does not mean without context.** Review the [agent identity and instructions](docs/model-context-language.md#agent-identity) before calling.
+
+| Action | Data and destination |
+| --- | --- |
+| Start a Codex call | Desktop negotiates WebRTC through the Hermes backend and Codex app-server. OpenAI receives audio, session instructions and available profile context. Depending on the selection, that can include persona, caller details, memory and working context. |
+| Resume | The plugin reads eligible chat text through Hermes. The filter cannot catch every secret. Completed, non-delegated voice pairs from automatic calls can stay in memory as text for up to 15 minutes. |
+| Delegate | In client mode the opening chat receives the request and may receive spoken context. Its model and tools can process that data. The plugin sends the speakable result back to GPT-Live. Hanging up drops waiting requests, not work Hermes has already accepted. |
+| Preview | OpenAI receives a fixed synthetic sample instead of microphone input. Listening does not save the selected voice. |
+| Save settings | Desktop stores local choices such as device IDs and language. The backend keeps voice preferences and usage under `talk-desktop-private`. The usage database stores timing and identifiers, not audio or transcripts. The local estimate is not a provider quota. |
+
+Clearing the temporary cache does not delete chat records or data processed by providers. Keep secrets out of voice requests, profile instructions and shared excerpts.
+
+## How it works
+
+The [Desktop renderer](desktop/plugin.js) handles audio, the transcript and chat requests. The [Python backend](dashboard/plugin_api.py) checks the profile and manages sessions through [the Codex adapter](dashboard/live/codex_adapter.py). The optional Hermes Realtime engine is a separate choice, never an automatic fallback. See the [source map, call sequence and build checks](docs/build.md).
 
 ## Contribute
 
