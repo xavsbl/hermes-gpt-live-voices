@@ -34,6 +34,8 @@ The optional `settings.json` goes next to `plugin.yaml` in the backend installat
 | `codexAgentModel` | Optional Codex `thread/start` model in either delegation mode. It is not the Live model or the model of the focused Hermes chat. |
 | `delegation` | `client` delegates to the focused Hermes chat and is the default. `server` opts into task execution through the Codex agent on the backend. |
 
+Wait for the connection and the gateway acknowledgement before making a request. In client mode, the plugin matches each new task to one completed voice turn, even without history. A new utterance cancels an unconfirmed request. A progress question checks status without repeating work. If the voice rephrases your request, review your original words before approving them.
+
 In the default Codex mode, follow-up tasks queue in order for the chat attached when you started the call. Requests expire after ten minutes in the queue, are refused if **Work in the chat** is off when their turn comes, and are discarded if you hang up. Long results are sent to GPT-Live in ordered fragments without a length cutoff. The chat still holds the original, including any code blocks omitted from spoken responses.
 
 **Interface language** follows Desktop by default or uses the override you select. It changes labels and status messages, not the selected voice or model-facing language. [Model context language](model-context-language.md) explains the separate language setting used for the call.

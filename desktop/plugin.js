@@ -2276,6 +2276,7 @@ function captureCall(profile, endpoint = null, reviewRoute = null) {
   const call = {
     chat: null, rest: endpoint?.rest, closed: false, handoff: 'client', delegating: null, busy: false, uiLocale: 'en',
     queue: [], delegationIds: new Set(), statusTurns: new Set(), lastAppendedId: '', cancelDelegation: null,
+    currentTurn: null, finishedTurns: new Set(), requestedTurns: new Set(), pendingTurns: new Map(),
     workDisabled: Symbol('chat-work-disabled'), work: null,
     atOrigin: () => {
       const owner = get(state.focusedSessionOwner)
@@ -2674,7 +2675,28 @@ function eligibleSpeech(turn) {
     !unsafeExcerpt.test(turn.transcript) && !/[\ud800-\udfff]/u.test(turn.transcript)
 }
 
-function resumedDelegation(ctx, dc, call, itemId, turnId, req) {
+// Only user events advance authority. Remember superseded IDs even if their
+// final never arrived; a delayed final or repeated creation cannot reopen them.
+function advanceUserTurn(call, id) {
+  if (call.finishedTurns.has(id)) return false
+  if (!validVoiceId(id)) id = null
+  if (!id || id !== call.currentTurn) {
+    if (call.currentTurn) {
+      call.finishedTurns.add(call.currentTurn)
+      _userTurns.delete(call.currentTurn)
+    }
+    call.currentTurn = id
+    call.reviewTask?.cancel()
+    for (const [other, pending] of call.pendingTurns) {
+      if (other === id) continue
+      call.finishedTurns.add(other)
+      pending.cancel()
+    }
+  }
+  return !!id
+}
+
+function clientDelegation(ctx, dc, call, itemId, turnId, req) {
   const refuse = key => {
     if (call.closed) return
     workRefused(call, key)
@@ -2682,32 +2704,38 @@ function resumedDelegation(ctx, dc, call, itemId, turnId, req) {
     _delegRespond(dc, itemId, uiMessage(LANGUAGE, key))
   }
   if (!validVoiceId(turnId)) return refuse('handoff.unlinked')
-  if (!req || req.length > 4096) return refuse('handoff.emptyRequest')
   if (call.requestedTurns.has(turnId)) {
     // A replay must not overwrite progress or reset any deadline.
     _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.duplicate'))
     return
   }
   call.requestedTurns.add(turnId)
-  if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
+  if (!req || req.length > 4096) return refuse('handoff.emptyRequest')
   const resolve = () => {
+    if (turnId !== call.currentTurn) return refuse('handoff.expired')
+    if (call.resumed && !_chatWorkAllowed(ctx, dc, itemId, call)) return
     const turn = _userTurns.get(turnId)
+    const context = call.resumed ? '' : _delegationVoiceContext(req, turnId)
     _userTurns.delete(turnId)
     if (!turn) return refuse('handoff.incomplete')
     const age = Date.now() - turn.at
-    if (age < 0 || age > 12000) return refuse('handoff.expired')
+    // Independent suffix context expires sooner. A proven progress question
+    // remains read-only even when its text is no longer usable for work.
+    const expired = call.resumed ? age > 12000 : age > 4500 && !call.statusTurns.has(turnId)
+    if (age < 0 || expired) return refuse('handoff.expired')
     if (!call.atOrigin()) return refuse('handoff.noChat')
-    if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
     const spoken = turn.text
     if (_isJunkDelegation(spoken)) return refuse('handoff.smallTalk')
-    const submit = () => dispatchDelegation(ctx, dc, call, itemId, turnId, spoken, spoken)
     if (isWorkQuestion(spoken) || isWorkQuestion(req)) {
       return dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken)
     }
-    if (matchesSpeech(spoken, req)) return submit()
+    const submit = () => dispatchDelegation(ctx, dc, call, itemId, turnId, spoken, spoken)
+    if (matchesSpeech(spoken, req)) {
+      return context ? dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken, context) : submit()
+    }
     // For a rewrite, only an explicit click on the reviewed original can
     // authorize work. A newer utterance, hang-up or timeout retires the button.
-    if (turnId !== call.latestFinal) return refuse('handoff.expired')
+    if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
     const since = Date.now()
     const finish = approved => {
       if (call.reviewTask !== review) return
@@ -2715,7 +2743,7 @@ function resumedDelegation(ctx, dc, call, itemId, turnId, req) {
       call.reviewTask = null
       call.onWork?.()
       if (call.closed) return
-      if (!approved || !call.atOrigin() || Date.now() < since || Date.now() - since >= 30000) {
+      if (!approved || turnId !== call.currentTurn || !call.atOrigin() || Date.now() < since || Date.now() - since >= 30000) {
         return refuse('handoff.notConfirmed')
       }
       if (_chatWorkAllowed(ctx, dc, itemId, call)) submit()
@@ -2728,17 +2756,19 @@ function resumedDelegation(ctx, dc, call, itemId, turnId, req) {
     _delegRespond(dc, itemId, uiMessage(LANGUAGE, 'handoff.rewritten'))
   }
   if (call.finishedTurns.has(turnId)) return resolve()
+  if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
   if (call.pendingTurns.size >= 8) return refuse('handoff.noFinal')
   const since = Date.now()
-  const finish = () => {
+  const finish = (cancelled = false) => {
     if (call.closed || !call.pendingTurns.delete(turnId)) return
     clearTimeout(timer)
+    if (cancelled) return refuse('handoff.expired')
     const elapsed = Date.now() - since
     if (elapsed < 0 || elapsed >= 2500 || !call.finishedTurns.has(turnId)) return refuse('handoff.noFinal')
     resolve()
   }
   const timer = setTimeout(finish, 2500)
-  call.pendingTurns.set(turnId, {timer, finish})
+  call.pendingTurns.set(turnId, {timer, finish, cancel:()=>finish(true)})
 }
 
 function handleDelegation(ctx, msg, dc, call) {
@@ -2750,12 +2780,11 @@ function handleDelegation(ctx, msg, dc, call) {
   const turnId = item.user_bidi_turn_id
   const req = Array.isArray(item.content) && item.content.every(c => typeof c?.text === 'string')
     ? item.content.map(c => c.text).join('').trim() : ''
-  if (call.resumed) return resumedDelegation(ctx, dc, call, itemId, turnId, req)
-  const spoken = _delegationTurnText(turnId)
-  dispatchDelegation(ctx, dc, call, itemId, turnId, req || spoken, spoken)
+  if (call.handoff !== 'server') return clientDelegation(ctx, dc, call, itemId, turnId, req)
+  dispatchDelegation(ctx, dc, call, itemId, turnId, req || _delegationTurnText(turnId), '')
 }
 
-function dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken) {
+function dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken, voiceContext = '') {
   // A status-only turn is read-only even when the provider sends a suffix
   // or rewrites it as the preceding command. Never queue that command.
   if (call.handoff !== 'server' && (call.statusTurns?.has(turnId) || isWorkQuestion(spoken) || isWorkQuestion(req))) {
@@ -2779,7 +2808,6 @@ function dispatchDelegation(ctx, dc, call, itemId, turnId, req, spoken) {
     return
   }
   if (!_chatWorkAllowed(ctx, dc, itemId, call)) return
-  const voiceContext = _delegationVoiceContext(req, turnId)
   if (call.busy) {
     call.queue.push({ req, itemId, voiceContext, at: Date.now() })
     pushTranscript('tool', uiMessage(call.uiLocale, 'handoff.queued', {request: req.slice(0, 100)}))
@@ -3050,27 +3078,27 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
   if (t === 'turn.done') {
     const tu = msg.turn || {}
     if (tu.role === 'user') {
-      // A repeated final must not refresh the clock or restore a consumed turn.
-      if (call.resumed) {
-        if (typeof tu.id !== 'string' || !tu.id.trim() || call.finishedTurns.has(tu.id)) return
-        call.reviewTask?.cancel()
+      if (call.handoff === 'server') _rememberUserTurn(tu)
+      else {
+        if (!advanceUserTurn(call, tu.id)) return
         call.finishedTurns.add(tu.id)
-        call.latestFinal = tu.id
+        if (eligibleSpeech(tu)) {
+          _rememberUserTurn(tu, Date.now(), call.resumed ? 4096 : 600)
+          if (isWorkQuestion(tu.transcript)) call.statusTurns.add(tu.id)
+        }
       }
-      if (!call.resumed || eligibleSpeech(tu)) _rememberUserTurn(tu, Date.now(), call.resumed ? 4096 : 600)
-      // A late delegation can outlive the transcript cache. Keep only the
-      // question's ID until hang-up, never the text or a new authorization.
-      if (call.statusTurns && typeof tu.id === 'string' && tu.id.trim() &&
-          typeof tu.transcript === 'string' && isWorkQuestion(tu.transcript)) call.statusTurns.add(tu.id)
       finalizeUser(typeof tu.transcript === 'string' ? tu.transcript : '')
-      call.pendingTurns?.get(tu.id)?.finish()
+      call.pendingTurns.get(tu.id)?.finish()
     }
     else if (tu.role === 'assistant') endBotTranscript(tu.transcript || '')
     return
   }
   if (t === 'turn.created') {
     const tu = msg.turn || {}
-    if (tu.role === 'user') { call.reviewTask?.cancel(); _sealUserTranscript() }
+    if (tu.role === 'user') {
+      if (call.handoff !== 'server') advanceUserTurn(call, tu.id)
+      _sealUserTranscript()
+    }
     if (tu.role === 'assistant') {
       _sealUserTranscript()
       if (tu.id) currentBotTurnId = String(tu.id)
@@ -3187,7 +3215,7 @@ async function confirmCodexOpening(endpoint, session, openingId, uiLocale) {
   const ack = await endpoint.rest('/codexlive/session', {
     method: 'POST', body: { openingId, threadId: session.threadId }, timeoutMs: 10000,
   })
-  if (!ack?.ok) throw new Error(uiMessage(uiLocale, 'call.expired'))
+  if (ack?.ok !== true) throw new Error(uiMessage(uiLocale, 'call.expired'))
 }
 
 const validVoiceId = id => typeof id === 'string' && id.trim().length > 0
@@ -3236,11 +3264,6 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
   call.uiLocale = uiLocale
   call.onWork = () => bus.emit()
   call.resumed = !!review
-  if (review) {
-    call.finishedTurns = new Set()
-    call.requestedTurns = new Set()
-    call.pendingTurns = new Map()
-  }
   const requireReview = () => {
     if (review && (!review.route || !review.valid() || engine !== 'codex' || call.chat?.sid !== review.runtime)) {
       throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
@@ -3271,7 +3294,12 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     if (resetDisplay) bus.set({ remoteLevel: 0, remBands: [0, 0, 0, 0, 0, 0] })
   }
   let openingId = null, nativeAbort = null
-  let closed = false, startupPending = true
+  let closed = false, startupPending = true, opened = false
+  const completeOpening = () => {
+    if (closed || opened || (opening && !opening.current())) return
+    opening?.complete()
+    opened = !closed
+  }
   let connectedAt = null, connectedMs = 0
   const pauseMeter = () => {
     if (connectedAt === null) return
@@ -3432,10 +3460,53 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     // canal de eventos: transcripción en vivo + llamadas a tools
     dc = pc.createDataChannel('oai-events')
     dc.onopen = () => log('canal de eventos abierto')
+    // The channel may deliver work before SDP/ACK and WebRTC have both
+    // succeeded. Refuse it, retaining only IDs so a late final or replay
+    // cannot revive it. Media, transcript and usage events still flow.
+    const earlyTurns = new Set(), earlyTools = new Map()
+    const refuseOpeningWork = () => {
+      const key = 'handoff.notConfirmed'
+      if (!call.work) workRefused(call, key)
+      pushTranscript('sys', uiMessage(uiLocale, key))
+      return uiMessage(LANGUAGE, key)
+    }
     dc.onmessage = ev => {
       if (closed) return
       let msg = null
       try { msg = JSON.parse(ev.data) } catch { return }
+      const type = msg?.type
+      if (!opened) {
+        if ((type === 'turn.created' || type === 'turn.done') && msg.turn?.role === 'user' &&
+            validVoiceId(msg.turn.id)) earlyTurns.add(msg.turn.id)
+        const partial = type === 'response.function_call_arguments.delta' ? msg.call_id
+          : type === 'response.output_item.added' && msg.item?.type === 'function_call' ? msg.item.call_id : null
+        if (validVoiceId(partial) && !earlyTools.has(partial)) earlyTools.set(partial, 'pending')
+      }
+      if (type === 'delegation.created' && call.handoff !== 'server') {
+        const {id, user_bidi_turn_id: turnId} = msg.item || {}
+        if (!opened || earlyTurns.has(turnId)) {
+          call.remember?.(msg, call.outputBuffer)
+          if (validVoiceId(turnId)) earlyTurns.add(turnId)
+          if (!validVoiceId(id) || call.delegationIds.has(id)) return
+          call.delegationIds.add(id)
+          _delegRespond(dc, id, refuseOpeningWork())
+          return
+        }
+      }
+      if (type === 'response.function_call_arguments.done' && !call.resumed) {
+        if (!validVoiceId(msg.call_id)) return
+        const state = earlyTools.get(msg.call_id)
+        if (state === 'consumed') return
+        earlyTools.set(msg.call_id, 'consumed')
+        if (!opened || state === 'pending') {
+          const output = refuseOpeningWork()
+          try { dc.send(JSON.stringify({type:'conversation.item.create', item:{type:'function_call_output',
+            call_id:msg.call_id, output}})) } catch {}
+          return
+        }
+        // Codex V3 work goes through the turn-bound delegation path only.
+        if (codex) return
+      }
       handleRealtimeEvent(msg, dc, ctx, call)
     }
 
@@ -3505,7 +3576,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       bus.set({ stage: pc.connectionState })
       if (pc.connectionState === 'connected') {
         playChime('connect')
-        if (!startupPending) opening?.complete()
+        if (!startupPending) completeOpening()
       }
       if (pc.connectionState === 'failed') {
         if (opening?.current()) { opening.fail(uiMessage(uiLocale, 'call.disconnected')); return }
@@ -3694,7 +3765,7 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     }
     meterLoop = makeLoop(tick, 24)
     // The transport can connect before the gateway acknowledges the opening.
-    if (pc.connectionState === 'connected') opening?.complete()
+    if (pc.connectionState === 'connected') completeOpening()
     else opening?.step('opening.rtc', 15000)
 
     return handle
@@ -4990,9 +5061,11 @@ function recentExcerpts(written, grant) {
 // Only final V3 turns from an admitted automatic call. Never promote transcript
 // deltas, delegated work, system notices or a cancelled answer into memory.
 function spokenHistory(grant) {
-  let question = '', pending = null
+  let question = null, pending = null
   const seen = new Set()
-  const discard = () => { pending = null; question = '' }
+  // IDs belong to one call. Do not retain evicted pairs or send IDs on redial.
+  const origins = new WeakMap()
+  const discard = () => { pending = null; question = null }
   const save = () => {
     if (!pending || autoChats.get(grant.key) !== grant) return
     grant.spoken = [...grant.spoken,pending].slice(-3)
@@ -5002,7 +5075,18 @@ function spokenHistory(grant) {
   return (msg, buffer) => {
     if (autoChats.get(grant.key) !== grant) return discard()
     if (msg.type === 'output_audio_buffer.stopped') return buffer?.interrupted ? discard() : save()
-    if (['output_audio_buffer.cleared','delegation.created','error'].includes(msg.type)) return discard()
+    if (msg.type === 'delegation.created') {
+      // A handoff can arrive after playout, even if chat work is disabled.
+      const id = msg.item?.user_bidi_turn_id
+      const linked = validVoiceId(id)
+      // An early handoff must not pair its reply with an unfinished older question.
+      if (!linked || !seen.has(id) || question?.id === id || origins.get(pending) === id) discard()
+      if (linked) seen.add(id)
+      grant.spoken = grant.spoken.filter(pair => !origins.has(pair) || (linked && origins.get(pair) !== id))
+      expireSpeech(grant)
+      return
+    }
+    if (msg.type === 'output_audio_buffer.cleared' || msg.type === 'error') return discard()
     if (msg.type !== 'turn.done') return
     const turn = msg.turn
     if (!validVoiceId(turn?.id)) return discard()
@@ -5010,10 +5094,11 @@ function spokenHistory(grant) {
     seen.add(turn.id)
     const text = turn.transcript
     if (!eligibleSpeech(turn)) return discard()
-    if (turn.role === 'user') { pending = null; question = text; return }
+    if (turn.role === 'user') { pending = null; question = {id:turn.id, text}; return }
     if (turn.role !== 'assistant' || !question || buffer?.interrupted) return discard()
-    pending = {question, answer:text, at:Date.now()}
-    question = ''
+    pending = {question:question.text, answer:text, at:Date.now()}
+    origins.set(pending, question.id)
+    question = null
     if (!buffer) save()
   }
 }
