@@ -10,6 +10,8 @@ Use the distribution releases, not the upstream catalogue updater. These steps a
 4. Move the current code folders aside together and put the staged backend at `plugins/talk-desktop`. Do not unpack over existing files. Leave the `talk-desktop-private` preference data and all OAuth files untouched. Restart the backend and let Hermes generate the matching Desktop half. If you installed a renderer manually on a separate machine, replace it with `desktop/plugin.js` from the same ZIP.
 5. Open Desktop, reload plugins if needed, and confirm the plugin is active in the intended profile and that your saved settings are present. Keep the backups until both halves are working again.
 
+For 0.3.2, keep `talk-desktop-private/VOICE_PERSONA.md` and `talk-desktop-private/voice-persona.sqlite3` in their original profile. They contain the local voice profile and its ownership, writer choice and approval state. Do not copy them between agents or hosts. Keep any custom model permissions with the original profile. Before calling on 0.3.1a again, check the source permissions: that release can send raw identity and memory sections instead of the voice profile.
+
 For version 0.3.1, leave `talk-desktop-private/voice-usage.sqlite3` in its original profile. The new meter starts empty because the old shared JSON has no authenticated owner. Keep the JSON for rollback. Neither version merges the other version’s calls. If you customized `language_directive.txt`, preserve the current override when switching versions. For an unchanged shipped file, let the target ZIP supply its own defaults.
 
 ## Remove

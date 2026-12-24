@@ -34,7 +34,12 @@ def _sanitize_identity_entries(body: str, filename: str) -> str:
     the full memory threat scan.
     """
 
-    return _CTRL_RE.sub("", body)[:20000]
+    return _clean_identity_text(body, filename)[:20000]
+
+
+def _clean_identity_text(body: str, filename: str) -> str:
+    """Shared control-character cleanup without the legacy mint's truncation."""
+    return _CTRL_RE.sub("", body)
 
 
 def get_ctx():

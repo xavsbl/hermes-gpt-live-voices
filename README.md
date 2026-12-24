@@ -2,7 +2,7 @@
 
 Talk to your Hermes agent, interrupt a spoken reply and follow the live transcript. Ask the agent to do something, and the request can go to the chat where you started the call. That chat keeps its own model, tools and permissions.
 
-[**Download 0.3.1a**](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1) · [Guide en français](docs/fr.md) · [Voice setup](docs/voices.md) · [Update or remove](docs/update-and-rollback.md) · [Source and tests](docs/build.md)
+[**Download 0.3.2**](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.2%2Blive.1.1) · [Guide en français](docs/fr.md) · [Voice setup](docs/voices.md) · [Update or remove](docs/update-and-rollback.md) · [Source and tests](docs/build.md)
 
 This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-voices) uses the official Hermes Desktop app without modifying it. The default engine requests GPT-Live 1.1 through Codex with a ChatGPT subscription. It needs no paid OpenAI API key. Calls and previews can use your quota.
 
@@ -17,7 +17,7 @@ This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-vo
 
 ## Install
 
-1. Download `talk-desktop-v0.3.1a+live.1.1.zip` from the [release](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.1a%2Blive.1.1), not **Source code**. Compare its [SHA-256](docs/build.md#verify-a-download) with the release notes before extracting it. Hermes and Codex are not bundled.
+1. Download `talk-desktop-v0.3.2+live.1.1.zip` from the [release](https://github.com/xavsbl/hermes-gpt-live-voices/releases/tag/v0.3.2%2Blive.1.1), not **Source code**. Compare its [SHA-256](docs/build.md#verify-a-download) with the release notes before extracting it. Hermes and Codex are not bundled.
 2. In the serving profile's Hermes home, extract into a new `plugins/talk-desktop` directory. Check for `plugins/talk-desktop/plugin.yaml` with no extra wrapper folder. If the directory exists, stop and [check the existing installation](docs/update-and-rollback.md). Synero's original plugin uses the same ID. Do not mix the two.
 3. Run these commands in the serving profile. Continue only if the check passes.
 
@@ -30,6 +30,20 @@ This independent plugin by [xavsbl](https://github.com/xavsbl/hermes-gpt-live-vo
 5. In **Hermes Market > Plugins**, enable **GPT Live Voice**. Use **Reload desktop plugins** if needed. Look for the microphone in the chat composer. If the controls appear but a route is missing, check the backend profile and restart its gateway, not just Desktop.
 
 On separate machines, install the backend as above. Put `desktop/plugin.js` from the same ZIP at `<HERMES_HOME>/desktop-plugins/talk-desktop/plugin.js` on the Desktop machine and reload plugins. Never copy credentials between machines.
+
+## Voice profile
+
+On GPT-Live 1.1 calls with client handoffs and Codex 0.173.0, your agent now has a voice profile of its own. Update both halves of the plugin. The profile shapes how the agent speaks, not which voice you hear.
+
+> [!IMPORTANT]
+> **Before your first call:** if `VOICE_PERSONA.md` is missing, clicking the mic automatically asks Hermes to create it **before microphone access**. The writer receives filtered passages from `SOUL.md` and, if allowed, forms of address from `memories/USER.md` and `memories/MEMORY.md`. The new profile goes to OpenAI for the call, even without chat history. There is no separate confirmation on first creation.
+>
+> Hermes may use its configured fallbacks, including the main model. Another provider, potentially in the cloud, can receive those passages even if you selected a local model. Generation may use quota or incur charges.
+
+- **Choose a writer:** in **Configure GPT Live Voice**, select **Profile provider** and **Profile model**, then click **Save profile model**. The default is GPT‑6.3 Astra via OpenAI Codex. Changing the writer does not change your chat model or rewrite an existing file. [Custom model permissions](docs/model-context-language.md#profile-writer).
+- **Edit the file:** use **Voice profile → Show file** on a verified local host. For a remote agent, open `talk-desktop-private/VOICE_PERSONA.md` in that agent’s Hermes home on the backend. Use private UTF-8 Markdown without a byte order mark. Keep secrets and commands out of it.
+- **Next call:** the plugin reads the file again. Review any manual edits before sharing them. A change to `SOUL.md` does not replace the file. If you want a fresh profile, back up the existing file and move it out of the way before calling.
+- **If creation fails:** choose **Call without profile** for a minimal identity or cancel. History sharing and chat tasks have their own controls. [Other engines and older versions](docs/model-context-language.md#agent-identity) can send different context.
 
 ## First call
 
@@ -64,7 +78,7 @@ There is no wake word or background listening. **Without history does not mean w
 
 | Action | Data and destination |
 | --- | --- |
-| Start a Codex call | Desktop negotiates WebRTC through the Hermes backend and Codex app-server. OpenAI receives audio, session instructions and available profile context. Depending on the selection, that can include persona, caller details, memory and working context. |
+| Start a Codex call | Desktop negotiates WebRTC through the Hermes backend and Codex app-server. OpenAI receives audio, session instructions and available profile context. On supported client calls the voice profile replaces raw identity sections. Other modes can include caller details, memories and working context. |
 | Resume | The plugin reads eligible chat text through Hermes. The filter cannot catch every secret. The resume cache holds completed, non-delegated voice pairs from automatic calls as text for up to 15 minutes. |
 | Delegate | In client mode the opening chat receives the request and may receive spoken context. Its model and tools can process that data. The plugin sends the speakable result back to GPT-Live. Hanging up drops waiting requests, not work Hermes has already accepted. |
 | Preview | OpenAI receives a fixed synthetic sample instead of microphone input. Listening does not save the selected voice. |

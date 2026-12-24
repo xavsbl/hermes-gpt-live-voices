@@ -1,11 +1,11 @@
 name: talk-desktop
-version: "0.3.1a+live.1.1"
+version: "0.3.2+live.1.1"
 author: xavsbl
 homepage: https://github.com/xavsbl/hermes-gpt-live-voices
 license: MIT
 description: GPT Live Voice by xavsbl brings OpenAI GPT-Live 1.1 (gpt-live-1.1-codex)
   to Hermes Desktop via Codex and your ChatGPT subscription. Talk in full duplex,
-  follow live transcripts and delegate tasks to your agent. Share recent exchanges
+  review a local voice profile, follow live transcripts and delegate tasks. Share recent exchanges
   with OpenAI by selecting them once or enabling auto-resume for this chat.
 # Hermes signs the Realtime / usage requests with the user's openai-codex sign-in
 # (hermes_cli.plugin_provider_requests, NousResearch/hermes-agent#136117). The plugin

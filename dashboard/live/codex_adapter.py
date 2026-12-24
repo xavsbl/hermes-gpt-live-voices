@@ -25,10 +25,26 @@ def _rejected_field_name(message: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _require_chatgpt(request) -> None:
+def _classify_private_failure(exc: RuntimeError) -> None:
+    # Forward a known condition, never a provider message or a quoted prompt.
+    message = str(exc).casefold()
+    if getattr(exc, 'code', None) == 401 or re.search(r'\btoken_revoked\b', message):
+        raise PreferenceError(422, 'CODEX_LOGIN_REQUIRED') from None
+    if (getattr(exc, 'code', None) == 404 or re.search(r'\b404\b', message)) and re.search(r'/codex/realtime/calls\b', message):
+        raise PreferenceError(422, 'LIVE_ACCESS_DENIED') from None
+    if 'usage limit' in message or 'hit your usage' in message:
+        raise PreferenceError(422, 'LIVE_SIN_QUOTA') from None
+    if re.search(r'\b(?:session\.)?instructions?\b[^\n]*?\b(?:too long|exceeds?|maximum|must not exceed|too many tokens)\b'
+                 r'|\binstructions_too_long\b', message):
+        raise PreferenceError(422, 'LIVE_INSTRUCTIONS_TOO_LONG') from None
+
+
+def _require_chatgpt(request, *, private=False) -> None:
     result = request("account/read", {"refreshToken": False}, timeout=15) or {}
     account = result.get("account") or {}
     if account.get("type") != "chatgpt":
+        if private:
+            raise PreferenceError(422, "CODEX_LOGIN_REQUIRED")
         raise RuntimeError("Live Voice requires a Codex ChatGPT OAuth sign-in; API-key fallback is disabled.")
 
 
@@ -37,6 +53,8 @@ def _require_runtime_voice(request, voice: str) -> None:
     # isolated L3 probe. Never list or mutate account voice settings.
     try:
         result = request("thread/realtime/listVoices", {}, timeout=5)
+    except PreferenceError:
+        raise
     except (CodexRpcError, OSError, RuntimeError) as exc:
         raise PreferenceError(422, "VOICE_CATALOG_UNAVAILABLE") from exc
     versions = result.get("voices") if isinstance(result, dict) else None
@@ -50,7 +68,8 @@ def _require_runtime_voice(request, voice: str) -> None:
 def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona: str,
               instructions: str, client_managed: bool, agent_model: str | None,
               live_model: str = CODEX_LIVE_MODEL, managed: bool = False,
-              initial_items: list[dict[str, str]] | None = None, identity: str | None = None) -> dict:
+              initial_items: list[dict[str, str]] | None = None, identity: str | None = None,
+              card_mode: bool = False, legacy_client: bool = False) -> dict:
     # Leave time for teardown before Hermes' hosted 60s REST proxy can time out.
     deadline = time.monotonic() + 48
 
@@ -65,7 +84,12 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
     transport = call.transport = open_transport()
 
     def request(method, params, timeout):
-        return transport.request(method, params, timeout=budget(timeout))
+        try:
+            return transport.request(method, params, timeout=budget(timeout))
+        except CodexRpcError as exc:
+            if card_mode or initial_items is not None:
+                _classify_private_failure(exc)
+            raise
 
     qualified = session_voice_support(transport.version, live_model) == "supported"
     if voice and not qualified:
@@ -78,7 +102,26 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
     supports_items = managed and client_managed and qualified
     if initial_items is not None and not supports_items:
         raise PreferenceError(422, "CONTEXT_UNAVAILABLE")
-    _require_chatgpt(request)
+    if card_mode and not supports_items:
+        raise PreferenceError(422, "PERSONA_UNAVAILABLE")
+    if legacy_client and supports_items:
+        # The executable changed after preflight. Never submit the old raw prompt.
+        raise PreferenceError(409, "PERSONA_CHANGED")
+    if card_mode:
+        try:
+            payload = request("config/read", {"includeLayers": False, "cwd": str(Path.home())}, timeout=5)
+            config = payload.get("config") if isinstance(payload, dict) else None
+            if not isinstance(config, dict):
+                raise ValueError()
+            override = config.get("experimental_realtime_ws_backend_prompt")
+            if override is not None and (not isinstance(override, str) or override.strip()):
+                raise ValueError()
+        except Exception:
+            # Never log or relay configuration or raw Codex errors.
+            raise PreferenceError(422, "PERSONA_OVERRIDE") from None
+        finally:
+            payload = config = override = None
+    _require_chatgpt(request, private=card_mode or initial_items is not None)
     if managed and voice:
         _require_runtime_voice(request, voice)
 
@@ -181,7 +224,9 @@ def negotiate(call: LiveCall, open_transport, *, voice: str, offer: str, persona
     assert events is not None
     try:
         answer, session_id = events.wait_for_answer(timeout=budget(45))
-    except RuntimeError:
+    except RuntimeError as exc:
+        if card_mode or initial_items is not None:
+            _classify_private_failure(exc)
         # The asynchronous realtime/error notification may also quote submitted text.
         if "initialItems" in params:
             raise PreferenceError(422, "CONTEXT_UNAVAILABLE") from None
