@@ -107,6 +107,7 @@ const UI_LOCALES = {
     "call.configure": "GPT Live Voice konfigurieren",
     "call.connected": "Verbunden",
     "call.connecting": "Verbindung wird hergestellt …",
+    "call.contextUnavailable": "Der Gesprächskontext konnte nicht gesendet werden. Kein erneuter Anruf.",
     "call.conversation": "Gespräch",
     "call.disconnected": "Verbindung getrennt",
     "call.effectiveUnknown": "Tatsächlich verwendete Stimme: unbekannt",
@@ -120,6 +121,7 @@ const UI_LOCALES = {
     "call.listening": "Hört zu",
     "call.live": "Live",
     "call.liveAccess": "ChatGPT meldet 404. Prüfe, ob das angemeldete Konto Zugriff auf Live Voice hat.",
+    "call.liveInstructionsTooLong": "GPT-Live hat zu lange Sprachanweisungen abgelehnt. Kürze das Profil oder die eigenen Anweisungen.",
     "call.micFallback": "Das gewählte Mikrofon konnte nicht geöffnet werden. Das Standardmikrofon wird verwendet.",
     "call.micMuted": "Mikrofon stummgeschaltet",
     "call.micOn": "Mikrofon eingeschaltet",
@@ -227,6 +229,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Sprachsitzung",
     "opening.timeout": "Zeitüberschreitung: {step}",
+    "persona.approve": "Freigeben und anrufen",
+    "persona.changed": "Datei oder Agent geändert. Starte den Anruf erneut.",
+    "persona.create": "Lokales Profil erstellen",
+    "persona.disclosure": "Dieses Profil wird bei diesem und künftigen Anrufen mit diesem Agenten an OpenAI gesendet. Änderungen erfordern eine neue Freigabe.",
+    "persona.empty": "Leere Datei oder zu wenige Angaben. Keine Eigenschaften ergänzt.",
+    "persona.help": "Zeigt die Datei dieses Agenten an, die bei jedem Anruf neu gelesen wird.",
+    "persona.invalid": "Ungültige Datei oder vertrauliche Inhalte. Die Datei bleibt unverändert.",
+    "persona.limit": "Zu lang für ein getreues Profil. Es wurde nichts gekürzt.",
+    "persona.locate": "Datei anzeigen",
+    "persona.minimal": "Ohne Profil anrufen",
+    "persona.missing": "Noch keine Datei. Starte zum Erstellen einen Anruf.",
+    "persona.model": "Modell für das Profil",
+    "persona.modelHelp": "Diese Wahl ändert weder die Stimme noch das Chatmodell oder eine vorhandene Datei.",
+    "persona.override": "Die Codex-Sprachanweisungen sind nicht überprüfbar. Prüfe die Konfiguration.",
+    "persona.provider": "Anbieter für das Profil",
+    "persona.providerHelp": "Hermes erstellt das Sprachprofil mit diesem Anbieter, falls die Datei fehlt.",
+    "persona.refused": "Die Profilberechtigungen erlauben diese Datei nicht.",
+    "persona.remote": "Die Datei liegt auf dem entfernten Host. Keine lokale Kopie.",
+    "persona.review": "Profil prüfen",
+    "persona.saveWriter": "Profilmodell speichern",
+    "persona.sources": "Auf dem Host dieses Agenten ein Profil aus SOUL.md und, soweit erlaubt, Anredehinweisen aus USER.md und MEMORY.md erstellen? Kein Modell schreibt es. Prüfe es vor der Freigabe.",
+    "persona.title": "Sprachprofil",
+    "persona.unapproved": "Diese Datei ist neu oder wurde geändert. Prüfe sie vor der Freigabe.",
+    "persona.unavailable": "Sprachprofil nicht verfügbar. Prüfe Agent und beide Plugin-Komponenten.",
+    "persona.writerFailed": "Sprachprofil konnte nicht erstellt werden. Prüfe Anbieter und Modell.",
+    "persona.writerSaved": "Profilmodell gespeichert.",
+    "persona.writerUnavailable": "Profilmodell nicht verfügbar.",
+    "persona.writing": "Sprachprofil wird erstellt",
     "preferences.busy": "Auf diesem Gateway läuft bereits ein Codex-Live-Anruf.",
     "preferences.cancel": "Abbrechen",
     "preferences.confirmImport": "Import bestätigen",
@@ -248,7 +278,7 @@ const UI_LOCALES = {
     "preferences.readFailed": "Die Stimmeneinstellungen konnten nicht gelesen werden.",
     "preferences.refresh": "Sprachfunktionen neu abrufen",
     "preferences.reload": "Stimmeneinstellung neu laden",
-    "preferences.reset": "Stimmeneinstellung für diesen Agenten zurücksetzen",
+    "preferences.reset": "Stimme dieses Agenten zurücksetzen",
     "preferences.runtimeUnsupported": "Diese Laufzeit unterstützt keine Stimmauswahl pro Anruf.",
     "preferences.save": "Speichern",
     "preferences.stored": "Gespeicherte Stimme: {voice}",
@@ -336,6 +366,7 @@ const UI_LOCALES = {
     "call.configure": "Configure GPT Live Voice",
     "call.connected": "Connected",
     "call.connecting": "Connecting…",
+    "call.contextUnavailable": "Could not send the voice context. The call was not retried.",
     "call.conversation": "Conversation",
     "call.disconnected": "Disconnected",
     "call.effectiveUnknown": "Effective voice: unknown",
@@ -349,6 +380,7 @@ const UI_LOCALES = {
     "call.listening": "Listening",
     "call.live": "Live",
     "call.liveAccess": "ChatGPT returned 404. Check whether the signed-in account has access to Live Voice.",
+    "call.liveInstructionsTooLong": "GPT-Live rejected the voice instructions as too long. Shorten the profile or your custom instructions.",
     "call.micFallback": "The selected microphone could not be opened. Using the system default.",
     "call.micMuted": "Microphone muted",
     "call.micOn": "Microphone on",
@@ -456,6 +488,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Voice session",
     "opening.timeout": "Timed out: {step}",
+    "persona.approve": "Approve and call",
+    "persona.changed": "The file or agent changed. Start again to review.",
+    "persona.create": "Create local profile",
+    "persona.disclosure": "This profile will be sent to OpenAI on this and future calls with this agent. Changes require a new review.",
+    "persona.empty": "Empty file or insufficient usable details. No traits were invented.",
+    "persona.help": "Show this agent’s file. It is read again on every call.",
+    "persona.invalid": "Invalid file or sensitive content. The original is unchanged.",
+    "persona.limit": "Too long for a faithful profile. No text was truncated.",
+    "persona.locate": "Show file",
+    "persona.minimal": "Call without profile",
+    "persona.missing": "No file yet. Start a call to prepare it.",
+    "persona.model": "Profile model",
+    "persona.modelHelp": "This choice does not change the voice, the chat model or an existing file.",
+    "persona.override": "Could not verify Codex voice instructions. Check its configuration.",
+    "persona.provider": "Profile provider",
+    "persona.providerHelp": "Hermes uses this provider to write the voice profile if the file is missing.",
+    "persona.refused": "Profile permissions prevent using this file.",
+    "persona.remote": "The file is on the remote host. No local copy.",
+    "persona.review": "Review profile",
+    "persona.saveWriter": "Save profile model",
+    "persona.sources": "Create a file on this agent’s host from SOUL.md and, if allowed, forms of address in USER.md and MEMORY.md? No model writes it. Review it before sharing.",
+    "persona.title": "Voice profile",
+    "persona.unapproved": "This file is new or has changed. Check it before sharing.",
+    "persona.unavailable": "Voice profile unavailable. Check the agent and both plugin components.",
+    "persona.writerFailed": "Could not create the voice profile. Check the provider and model.",
+    "persona.writerSaved": "Profile model saved.",
+    "persona.writerUnavailable": "Profile model unavailable.",
+    "persona.writing": "Writing voice profile",
     "preferences.busy": "This gateway already has an active Codex Live call.",
     "preferences.cancel": "Cancel",
     "preferences.confirmImport": "Confirm import",
@@ -565,6 +625,7 @@ const UI_LOCALES = {
     "call.configure": "Configurar GPT Live Voice",
     "call.connected": "Conectado",
     "call.connecting": "Conectando…",
+    "call.contextUnavailable": "No se pudo enviar el contexto de voz. No se volvió a intentar la llamada.",
     "call.conversation": "Conversación",
     "call.disconnected": "Desconectado",
     "call.effectiveUnknown": "Voz efectiva: desconocida",
@@ -578,6 +639,7 @@ const UI_LOCALES = {
     "call.listening": "Escuchando",
     "call.live": "En directo",
     "call.liveAccess": "ChatGPT devolvió un error 404. Comprueba si la cuenta conectada tiene acceso a Live Voice.",
+    "call.liveInstructionsTooLong": "GPT-Live rechazó las instrucciones de voz por su longitud. Acorta la ficha o las instrucciones personalizadas.",
     "call.micFallback": "No se pudo abrir el micrófono seleccionado. Se usa el predeterminado.",
     "call.micMuted": "Micrófono silenciado",
     "call.micOn": "Micrófono activado",
@@ -685,6 +747,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Sesión de voz",
     "opening.timeout": "Tiempo agotado: {step}",
+    "persona.approve": "Aprobar y llamar",
+    "persona.changed": "El archivo o el agente ha cambiado. Vuelve a iniciar la llamada.",
+    "persona.create": "Crear perfil local",
+    "persona.disclosure": "Este perfil se enviará a OpenAI en esta llamada y en las siguientes con este agente. Los cambios requieren una nueva aprobación.",
+    "persona.empty": "Archivo vacío o datos insuficientes. No se han inventado rasgos.",
+    "persona.help": "Muestra el archivo de este agente, que se vuelve a leer en cada llamada.",
+    "persona.invalid": "Archivo no válido o contenido sensible. Se conserva el original.",
+    "persona.limit": "Texto demasiado largo para un perfil fiel. No se ha recortado.",
+    "persona.locate": "Mostrar archivo",
+    "persona.minimal": "Llamar sin perfil",
+    "persona.missing": "Aún no hay archivo. Inicia una llamada para crearlo.",
+    "persona.model": "Modelo de redacción",
+    "persona.modelHelp": "Esta opción no cambia la voz, el modelo del chat ni un archivo existente.",
+    "persona.override": "No se han podido verificar las instrucciones de voz de Codex. Revisa su configuración.",
+    "persona.provider": "Proveedor del perfil",
+    "persona.providerHelp": "Hermes usa este proveedor para redactar el perfil de voz si falta el archivo.",
+    "persona.refused": "Los permisos del perfil impiden usar este archivo.",
+    "persona.remote": "El archivo está en el equipo remoto. No hay copia local.",
+    "persona.review": "Revisar perfil",
+    "persona.saveWriter": "Guardar modelo",
+    "persona.sources": "¿Crear un perfil en el equipo del agente a partir de SOUL.md y, si se permite, las formas de trato de USER.md y MEMORY.md? No lo redacta ningún modelo. Revísalo antes de compartirlo.",
+    "persona.title": "Perfil de voz",
+    "persona.unapproved": "El archivo es nuevo o ha cambiado. Revísalo antes de compartirlo.",
+    "persona.unavailable": "Perfil de voz no disponible. Comprueba el agente y ambas partes del complemento.",
+    "persona.writerFailed": "No se pudo crear el perfil de voz. Comprueba el proveedor y el modelo.",
+    "persona.writerSaved": "Modelo de redacción guardado.",
+    "persona.writerUnavailable": "Modelo de redacción no disponible.",
+    "persona.writing": "Redactando el perfil de voz",
     "preferences.busy": "Ya hay una llamada Codex Live activa en esta puerta de enlace.",
     "preferences.cancel": "Cancelar",
     "preferences.confirmImport": "Confirmar importación",
@@ -794,6 +884,7 @@ const UI_LOCALES = {
     "call.configure": "Configurer GPT Live Voice",
     "call.connected": "Connecté",
     "call.connecting": "Connexion en cours…",
+    "call.contextUnavailable": "Impossible de transmettre le contexte vocal. L’appel n’a pas été relancé.",
     "call.conversation": "Conversation",
     "call.disconnected": "Déconnecté",
     "call.effectiveUnknown": "Voix effectivement utilisée : inconnue",
@@ -807,6 +898,7 @@ const UI_LOCALES = {
     "call.listening": "À l’écoute",
     "call.live": "En direct",
     "call.liveAccess": "ChatGPT a répondu 404. Vérifie que le compte connecté a accès à Live Voice.",
+    "call.liveInstructionsTooLong": "GPT-Live a refusé les instructions vocales trop longues. Raccourcis la fiche ou les consignes personnalisées.",
     "call.micFallback": "Impossible d’utiliser le microphone choisi. Le microphone par défaut est utilisé.",
     "call.micMuted": "Microphone coupé",
     "call.micOn": "Microphone actif",
@@ -914,6 +1006,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Session vocale",
     "opening.timeout": "Délai dépassé : {step}",
+    "persona.approve": "Valider et appeler",
+    "persona.changed": "La fiche ou le profil a changé. Relance l’appel pour vérifier.",
+    "persona.create": "Créer la fiche locale",
+    "persona.disclosure": "Cette fiche sera envoyée à OpenAI pour cet appel et les suivants avec cet agent. Toute modification nécessitera une nouvelle validation.",
+    "persona.empty": "Fiche vide ou pas assez d’éléments utilisables. Aucune personnalité inventée.",
+    "persona.help": "Affiche la fiche de cet agent, relue à chaque appel.",
+    "persona.invalid": "Fiche invalide ou contenu sensible. Le fichier est conservé.",
+    "persona.limit": "Texte trop long pour une fiche fidèle. Aucune coupure automatique.",
+    "persona.locate": "Afficher",
+    "persona.minimal": "Appeler sans fiche",
+    "persona.missing": "Pas encore de fiche. Lance un appel pour la préparer.",
+    "persona.model": "Modèle de rédaction",
+    "persona.modelHelp": "Ce choix ne modifie ni la voix, ni le modèle de la discussion, ni une fiche existante.",
+    "persona.override": "Impossible de vérifier les consignes vocales de Codex. Vérifie sa configuration.",
+    "persona.provider": "Fournisseur de la fiche",
+    "persona.providerHelp": "Hermes utilise ce fournisseur pour rédiger la fiche vocale si elle est absente.",
+    "persona.refused": "Les autorisations du profil ne permettent pas d’utiliser cette fiche.",
+    "persona.remote": "Fichier sur l’hôte distant. Aucune copie locale.",
+    "persona.review": "Vérifier la fiche",
+    "persona.saveWriter": "Enregistrer le modèle",
+    "persona.sources": "Créer une fiche sur l’hôte de cet agent à partir de SOUL.md et, si permis, des indications d’adresse de USER.md et MEMORY.md ? Aucun modèle ne la rédige. Tu la vérifieras avant l’envoi.",
+    "persona.title": "Personnalité vocale",
+    "persona.unapproved": "Cette fiche est nouvelle ou a changé. Vérifie-la avant de la partager.",
+    "persona.unavailable": "Fiche indisponible. Vérifie le profil et les deux parties du plugin.",
+    "persona.writerFailed": "Impossible de créer la fiche. Vérifie le fournisseur et le modèle.",
+    "persona.writerSaved": "Modèle de rédaction enregistré.",
+    "persona.writerUnavailable": "Modèle de rédaction indisponible.",
+    "persona.writing": "Rédaction de la fiche",
     "preferences.busy": "Un appel Codex Live est déjà en cours sur cette passerelle.",
     "preferences.cancel": "Annuler",
     "preferences.confirmImport": "Confirmer l’importation",
@@ -1023,6 +1143,7 @@ const UI_LOCALES = {
     "call.configure": "Configura GPT Live Voice",
     "call.connected": "Connesso",
     "call.connecting": "Connessione in corso…",
+    "call.contextUnavailable": "Impossibile inviare il contesto vocale. La chiamata non è stata ritentata.",
     "call.conversation": "Conversazione",
     "call.disconnected": "Disconnesso",
     "call.effectiveUnknown": "Voce effettiva: sconosciuta",
@@ -1036,6 +1157,7 @@ const UI_LOCALES = {
     "call.listening": "In ascolto",
     "call.live": "In diretta",
     "call.liveAccess": "ChatGPT ha restituito un errore 404. Verifica che il tuo account abbia accesso a Live Voice.",
+    "call.liveInstructionsTooLong": "GPT-Live ha rifiutato le istruzioni vocali troppo lunghe. Abbrevia il profilo o le istruzioni personalizzate.",
     "call.micFallback": "Impossibile aprire il microfono selezionato. È in uso quello predefinito.",
     "call.micMuted": "Microfono disattivato",
     "call.micOn": "Microfono attivo",
@@ -1143,6 +1265,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Sessione vocale",
     "opening.timeout": "Tempo scaduto: {step}",
+    "persona.approve": "Approva e chiama",
+    "persona.changed": "Il file o l’agente è cambiato. Riavvia la chiamata per verificare.",
+    "persona.create": "Crea profilo locale",
+    "persona.disclosure": "Questo profilo sarà inviato a OpenAI per questa e le prossime chiamate con questo agente. Le modifiche richiedono una nuova approvazione.",
+    "persona.empty": "File vuoto o dati insufficienti. Nessun tratto inventato.",
+    "persona.help": "Mostra il file di questo agente, che viene riletto a ogni chiamata.",
+    "persona.invalid": "File non valido o contenuto sensibile. L’originale è invariato.",
+    "persona.limit": "Testo troppo lungo per un profilo fedele. Nessun taglio automatico.",
+    "persona.locate": "Mostra file",
+    "persona.minimal": "Chiama senza profilo",
+    "persona.missing": "Nessun file. Avvia una chiamata per crearlo.",
+    "persona.model": "Modello per il profilo",
+    "persona.modelHelp": "Questa scelta non modifica la voce, il modello della chat o un file esistente.",
+    "persona.override": "Impossibile verificare le istruzioni vocali di Codex. Controlla la configurazione.",
+    "persona.provider": "Fornitore per il profilo",
+    "persona.providerHelp": "Hermes usa questo fornitore per scrivere il profilo vocale se manca il file.",
+    "persona.refused": "Le autorizzazioni non consentono di usare il file.",
+    "persona.remote": "Il file è sull’host remoto. Nessuna copia locale.",
+    "persona.review": "Verifica profilo",
+    "persona.saveWriter": "Salva il modello",
+    "persona.sources": "Creare un profilo sull’host dell’agente da SOUL.md e, se consentito, dalle formule di cortesia di USER.md e MEMORY.md? Nessun modello lo scrive. Verificalo prima di condividerlo.",
+    "persona.title": "Profilo vocale",
+    "persona.unapproved": "Il file è nuovo o è cambiato. Verificalo prima di condividerlo.",
+    "persona.unavailable": "Profilo vocale non disponibile. Controlla l’agente ed entrambe le parti del plugin.",
+    "persona.writerFailed": "Impossibile creare il profilo vocale. Verifica il fornitore e il modello.",
+    "persona.writerSaved": "Modello del profilo salvato.",
+    "persona.writerUnavailable": "Modello del profilo non disponibile.",
+    "persona.writing": "Creazione del profilo vocale",
     "preferences.busy": "Su questo gateway è già in corso una chiamata Codex Live.",
     "preferences.cancel": "Annulla",
     "preferences.confirmImport": "Conferma importazione",
@@ -1252,6 +1402,7 @@ const UI_LOCALES = {
     "call.configure": "GPT Live Voice を設定",
     "call.connected": "接続済み",
     "call.connecting": "接続中…",
+    "call.contextUnavailable": "音声通話のコンテキストを送信できませんでした。通話は再試行していません。",
     "call.conversation": "会話",
     "call.disconnected": "接続が切れました",
     "call.effectiveUnknown": "実際に使われた音声：不明",
@@ -1265,6 +1416,7 @@ const UI_LOCALES = {
     "call.listening": "聞き取り中",
     "call.live": "通話中",
     "call.liveAccess": "ChatGPT が 404 を返しました。ログイン中のアカウントで Live Voice を利用できるか確認してください。",
+    "call.liveInstructionsTooLong": "音声の指示が長すぎるため、GPT-Live が拒否しました。プロフィールかカスタム指示を短くしてください。",
     "call.micFallback": "選択したマイクを使えないため、システムの既定のマイクを使用します。",
     "call.micMuted": "マイクをミュートしました",
     "call.micOn": "マイクを有効にしました",
@@ -1372,6 +1524,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "音声セッション",
     "opening.timeout": "タイムアウト：{step}",
+    "persona.approve": "承認して通話",
+    "persona.changed": "ファイルまたはエージェントが変更されました。通話を開始し直して確認してください。",
+    "persona.create": "ローカルで作成",
+    "persona.disclosure": "このプロフィールは今回と今後のこのエージェントとの通話で OpenAI に送信されます。編集した場合は再承認が必要です。",
+    "persona.empty": "ファイルが空か、有効な情報が不足しています。特性は補いません。",
+    "persona.help": "このエージェントのファイルを表示します。通話のたびに読み込み直します。",
+    "persona.invalid": "ファイルが無効か、機密情報を含んでいます。元のファイルは変更されません。",
+    "persona.limit": "内容を保つには長すぎます。自動的には切り詰めません。",
+    "persona.locate": "ファイルを表示",
+    "persona.minimal": "プロフィールなしで通話",
+    "persona.missing": "ファイルがありません。通話を開始すると作成できます。",
+    "persona.model": "作成用モデル",
+    "persona.modelHelp": "この設定は音声、チャットのモデル、既存のファイルには影響しません。",
+    "persona.override": "Codex の音声指示を確認できません。設定を確認してください。",
+    "persona.provider": "作成用プロバイダー",
+    "persona.providerHelp": "ファイルがない場合、Hermes はこのプロバイダーで音声プロフィールを作成します。",
+    "persona.refused": "プロフィールの権限によりこのファイルは使用できません。",
+    "persona.remote": "ファイルはリモートホストにあります。ローカルにはコピーしません。",
+    "persona.review": "内容を確認",
+    "persona.saveWriter": "モデルを保存",
+    "persona.sources": "SOUL.md と、許可されている場合は USER.md と MEMORY.md の呼び方に関する情報から、エージェントのホスト上にファイルを作成しますか？ モデルは使いません。共有前に確認できます。",
+    "persona.title": "音声プロフィール",
+    "persona.unapproved": "新規または変更されたファイルです。共有前に確認してください。",
+    "persona.unavailable": "音声プロフィールを利用できません。エージェントとプラグインの両方の構成要素を確認してください。",
+    "persona.writerFailed": "音声プロフィールを作成できませんでした。プロバイダーとモデルを確認してください。",
+    "persona.writerSaved": "作成用モデルを保存しました。",
+    "persona.writerUnavailable": "作成用モデルを利用できません。",
+    "persona.writing": "音声プロフィールを作成中",
     "preferences.busy": "このゲートウェイでは既に Codex Live の通話が進行中です。",
     "preferences.cancel": "キャンセル",
     "preferences.confirmImport": "インポートを確定",
@@ -1481,6 +1661,7 @@ const UI_LOCALES = {
     "call.configure": "Настроить GPT Live Voice",
     "call.connected": "Подключено",
     "call.connecting": "Подключение…",
+    "call.contextUnavailable": "Не удалось передать контекст голосового вызова. Повторный вызов не выполнялся.",
     "call.conversation": "Разговор",
     "call.disconnected": "Связь прервана",
     "call.effectiveUnknown": "Фактически использованный голос: неизвестен",
@@ -1494,6 +1675,7 @@ const UI_LOCALES = {
     "call.listening": "Слушает",
     "call.live": "На связи",
     "call.liveAccess": "ChatGPT вернул ошибку 404. Проверьте, есть ли у текущего аккаунта доступ к Live Voice.",
+    "call.liveInstructionsTooLong": "GPT-Live отклонил слишком длинные голосовые инструкции. Сократите профиль или свои инструкции.",
     "call.micFallback": "Не удалось открыть выбранный микрофон. Используется системный микрофон.",
     "call.micMuted": "Микрофон выключен",
     "call.micOn": "Микрофон включён",
@@ -1601,6 +1783,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "Голосовой сеанс",
     "opening.timeout": "Время ожидания истекло: {step}",
+    "persona.approve": "Подтвердить и позвонить",
+    "persona.changed": "Файл или агент изменился. Начните звонок заново для проверки.",
+    "persona.create": "Создать локальный профиль",
+    "persona.disclosure": "Этот профиль будет отправлен в OpenAI при этом и последующих звонках этому агенту. Изменения требуют повторного подтверждения.",
+    "persona.empty": "Файл пуст или недостаточно данных. Новые черты не добавлены.",
+    "persona.help": "Показать файл этого агента. Он считывается заново при каждом звонке.",
+    "persona.invalid": "Файл недопустим или содержит конфиденциальные данные. Оригинал сохранён.",
+    "persona.limit": "Слишком длинный текст для точного профиля. Автоматической обрезки нет.",
+    "persona.locate": "Показать файл",
+    "persona.minimal": "Позвонить без профиля",
+    "persona.missing": "Файла пока нет. Начните звонок для его создания.",
+    "persona.model": "Модель для профиля",
+    "persona.modelHelp": "Выбор не меняет голос, модель чата и существующий файл.",
+    "persona.override": "Невозможно проверить голосовые инструкции Codex. Проверьте настройки.",
+    "persona.provider": "Провайдер для профиля",
+    "persona.providerHelp": "Если файла нет, Hermes использует этого провайдера для создания голосового профиля.",
+    "persona.refused": "Настройки доступа запрещают использовать этот файл.",
+    "persona.remote": "Файл находится на удалённом узле. Локальной копии нет.",
+    "persona.review": "Проверить профиль",
+    "persona.saveWriter": "Сохранить модель",
+    "persona.sources": "Создать файл на узле агента из SOUL.md и, если разрешено, форм обращения из USER.md и MEMORY.md? Модель не используется. Перед отправкой вы сможете проверить текст.",
+    "persona.title": "Голосовой профиль",
+    "persona.unapproved": "Файл новый или изменён. Проверьте его перед отправкой.",
+    "persona.unavailable": "Голосовой профиль недоступен. Проверьте агента и обе части плагина.",
+    "persona.writerFailed": "Не удалось создать голосовой профиль. Проверьте провайдера и модель.",
+    "persona.writerSaved": "Модель для профиля сохранена.",
+    "persona.writerUnavailable": "Модель для профиля недоступна.",
+    "persona.writing": "Создание голосового профиля",
     "preferences.busy": "На этом шлюзе уже идёт звонок Codex Live.",
     "preferences.cancel": "Отмена",
     "preferences.confirmImport": "Подтвердить импорт",
@@ -1710,6 +1920,7 @@ const UI_LOCALES = {
     "call.configure": "配置 GPT Live Voice",
     "call.connected": "已连接",
     "call.connecting": "正在连接…",
+    "call.contextUnavailable": "无法发送语音通话上下文。未重试通话。",
     "call.conversation": "对话",
     "call.disconnected": "连接已断开",
     "call.effectiveUnknown": "实际使用的语音：未知",
@@ -1723,6 +1934,7 @@ const UI_LOCALES = {
     "call.listening": "正在聆听",
     "call.live": "通话中",
     "call.liveAccess": "ChatGPT 返回了 404 错误。请检查当前账号能否使用 Live Voice。",
+    "call.liveInstructionsTooLong": "语音指令过长，GPT-Live 已拒绝。请缩短个人资料或自定义指令。",
     "call.micFallback": "无法打开所选麦克风，正在使用系统默认麦克风。",
     "call.micMuted": "麦克风已静音",
     "call.micOn": "麦克风已开启",
@@ -1830,6 +2042,34 @@ const UI_LOCALES = {
     "opening.rtc": "WebRTC",
     "opening.session": "语音会话",
     "opening.timeout": "超时：{step}",
+    "persona.approve": "确认并通话",
+    "persona.changed": "文件或智能体已更改。请重新发起通话进行确认。",
+    "persona.create": "在本地创建档案",
+    "persona.disclosure": "此次及今后与此智能体通话时，档案将发送给 OpenAI。修改后须重新确认。",
+    "persona.empty": "文件为空或可用信息不足。未虚构性格特征。",
+    "persona.help": "显示此智能体的文件，每次通话时都会重新读取。",
+    "persona.invalid": "文件无效或含敏感内容。原文件已保留。",
+    "persona.limit": "文本太长，无法忠实生成档案。未自动截断。",
+    "persona.locate": "显示文件",
+    "persona.minimal": "不使用档案通话",
+    "persona.missing": "尚无文件。开始通话即可创建。",
+    "persona.model": "档案编写模型",
+    "persona.modelHelp": "此选择不会更改语音、聊天模型或现有文件。",
+    "persona.override": "无法验证 Codex 语音指令。请检查配置。",
+    "persona.provider": "档案编写服务商",
+    "persona.providerHelp": "如果文件不存在，Hermes 会使用此服务商编写语音档案。",
+    "persona.refused": "档案权限不允许使用此文件。",
+    "persona.remote": "文件位于远程主机。不会复制到本地。",
+    "persona.review": "查看档案",
+    "persona.saveWriter": "保存编写模型",
+    "persona.sources": "是否在智能体的主机上根据 SOUL.md 以及获准使用的 USER.md 和 MEMORY.md 中的称呼信息创建档案？不使用模型撰写。分享前可查看内容。",
+    "persona.title": "语音档案",
+    "persona.unapproved": "文件是新建的或已更改。请在分享前检查。",
+    "persona.unavailable": "语音档案不可用。请检查智能体及插件的两个组件。",
+    "persona.writerFailed": "无法创建语音档案。请检查提供商和模型。",
+    "persona.writerSaved": "已保存档案编写模型。",
+    "persona.writerUnavailable": "档案编写模型不可用。",
+    "persona.writing": "正在编写语音档案",
     "preferences.busy": "此网关已有正在进行的 Codex Live 通话。",
     "preferences.cancel": "取消",
     "preferences.confirmImport": "确认导入",
@@ -1973,7 +2213,9 @@ function VoiceHelp({ locale, topic, text }) {
   const style = { display: 'inline-grid', placeItems: 'center', width: 18, height: 18, padding: 0,
     flexShrink: 0, border: '1px solid var(--ui-stroke-secondary)', borderRadius: '50%',
     background: 'transparent', color: 'var(--ui-text-secondary)', fontSize: 11, cursor: 'help' }
-  if (!sdk.Tip) return jsxs('details', { children: [
+  if (!sdk.Tip) return jsxs('details', { onKeyDown:e => {
+    if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus() }
+  }, children: [
     jsx('summary', { style, title: text, 'aria-label': label, children: '?' }),
     jsx('div', { style: { whiteSpace: 'pre-line', fontSize: 11 }, children: text }),
   ] })
@@ -2092,6 +2334,12 @@ const bareRouteFailure = error => {
 const voiceDiagnostic = error => {
   const status = httpStatus(error)
   const detail = httpDetail(error)
+  const code = detail?.code ?? error?.code
+  if (code === 'LIVE_SIN_QUOTA') return 'call.quota'
+  if (code === 'LIVE_ACCESS_DENIED') return 'call.liveAccess'
+  if (code === 'CODEX_LOGIN_REQUIRED') return 'call.codexLogin'
+  if (code === 'LIVE_INSTRUCTIONS_TOO_LONG') return 'call.liveInstructionsTooLong'
+  if (code === 'CONTEXT_UNAVAILABLE') return 'call.contextUnavailable'
   if ((!Number.isFinite(status) || status === 404) && typeof detail === 'string' && /^plugin not found$/i.test(detail.trim())) return 'call.profilePlugin'
   if (status === 400 && (detail?.code ?? error?.code ?? detail) === 'PROFILE_UNAVAILABLE') return 'call.agentUnavailable'
   const message = httpMessage(error)
@@ -2239,6 +2487,7 @@ const atomValue = atom => typeof atom?.get === 'function' ? atom.get() : atom
 const voiceRouteError = (locale) => new Error(uiMessage(locale, 'call.gatewayLost'), {cause: 'voice-route'})
 const validVoiceProfile = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
 const PREFERENCES = '/v1/preferences'
+const PERSONA = '/v1/persona'
 
 function bindVoiceRest(profile, scope) {
   const state = host?.state ?? {}
@@ -2269,7 +2518,8 @@ function bindVoiceRest(profile, scope) {
     const read = suffix === '/status' || suffix === '/voice/usage' || suffix === '/codex/usage' ||
       suffix === '/v1/capabilities' || suffix === '/v1/capabilities?refresh=true' || suffix === preferencePath
     const allowed = (read && method === 'GET' && body === undefined) ||
-      (suffix === PREFERENCES && method === 'PUT' && body) || (method === 'POST' && paths.has(suffix))
+      (suffix === PREFERENCES && method === 'PUT' && body) || (suffix === PERSONA && method === 'POST' && body) ||
+      (method === 'POST' && paths.has(suffix))
     if (!allowed) throw new Error('Unsupported voice route')
     return api.call(bridge, { path: '/api/plugins/talk-desktop' + suffix, method, body, timeoutMs, profile: target, connectionId })
   }
@@ -3200,7 +3450,7 @@ function handleRealtimeEvent(msg, dc, ctx, call) {
     try { runVoiceTool(ctx, msg.call_id, msg.name || 'tool', args, dc, call).catch(() => {}) } catch {}
   } else if (t === 'error') {
     const m = msg.error && (msg.error.message || msg.error.code)
-    if (m) pushTranscript('sys', uiMessage(call.uiLocale, 'call.error') + (call.resumed ? '' : ': ' + String(m).slice(0, 160)))
+    if (m) pushTranscript('sys', uiMessage(call.uiLocale, 'call.error') + (call.resumed || call.privateOpening ? '' : ': ' + String(m).slice(0, 160)))
   }
 }
 
@@ -3266,9 +3516,16 @@ async function mintSession(ctx, profile, voice, allowChat, uiLocale) {
 
 async function confirmCodexOpening(endpoint, session, openingId, uiLocale) {
   if (session?.openingAck !== true) return
-  const ack = await endpoint.rest('/codexlive/session', {
-    method: 'POST', body: { openingId, threadId: session.threadId }, timeoutMs: 10000,
-  })
+  let ack
+  try {
+    ack = await endpoint.rest('/codexlive/session', {
+      method: 'POST', body: { openingId, threadId: session.threadId }, timeoutMs: 10000,
+    })
+  } catch (error) {
+    // Never pass an arbitrary IPC detail to state events or Desktop notifications.
+    if (voiceDiagnostic(error)) throw error
+    throw new Error(uiMessage(uiLocale, 'call.failed'))
+  }
   if (ack?.ok !== true) throw new Error(uiMessage(uiLocale, 'call.expired'))
 }
 
@@ -3314,6 +3571,56 @@ async function readEligibleVoiceBots(endpoint) {
   return status.bots.filter(validVoiceProfile)
 }
 
+// Preflight only the pinned voice backend. No Markdown in storage, events, logs or SDP.
+const PERSONA_WRITE_TIMEOUT = 95000
+async function personaRequest(endpoint, snapshot, openingId, action, {proof, provider, model, timeoutMs = 20000} = {}) {
+  const body = { action, ownerId:snapshot.ownerId, expectedRevision:snapshot.revision, openingId,
+    ...(endpoint.confirmProfile ? {profile:endpoint.confirmProfile} : {}) }
+  if (action === 'approve') body.proof = proof
+  if (action === 'setWriter') Object.assign(body, {provider, model})
+  return endpoint.rest('/v1/persona', {method:'POST', body, timeoutMs})
+}
+
+async function preparePersona(endpoint, snapshot, id, opening, locale, stillCurrent) {
+  let action = 'inspect', proof, automatic = false
+  while (true) {
+    const writing = automatic && action === 'create'
+    let result
+    try {
+      if (writing) {
+        result = await opening.writePersona(() => personaRequest(endpoint, snapshot, id, action, {timeoutMs:PERSONA_WRITE_TIMEOUT}))
+      } else {
+        opening?.step('persona.title', 20000)
+        result = await personaRequest(endpoint, snapshot, id, action, {proof})
+      }
+    } catch (error) {
+      const key = voicePreferenceCode(error) === 'PERSONA_CHANGED' ? 'persona.changed' : 'persona.unavailable'
+      throw new Error(uiMessage(locale, key))
+    }
+    if (result?.status === 'legacy' && action === 'inspect') return null
+    if (!stillCurrent()) throw voiceRouteError(locale)
+    const state = result?.status === 'forbidden' ? 'refused' : result?.status
+    if (state === 'absent' && action === 'inspect' && result.writerVersion === 1) {
+      automatic = true
+      action = 'create'
+      continue
+    }
+    if (state === 'ready' && (writing || ['inspect','approve'].includes(action)) &&
+        typeof result.ticket === 'string' && /^[0-9]{1,14}\.[a-f0-9]{64}$/.test(result.ticket)) return result.ticket
+    const review = state === 'review' && ['create','review'].includes(action) && validVoiceId(result.proof) &&
+      validVoiceId(result.text)
+    const prompt = (state === 'absent' && result.writerVersion === undefined) || state === 'unapproved'
+    if (!(review || (prompt && action === 'inspect') || ['invalid','refused','empty','limit','unavailable','writerFailed'].includes(state))) {
+      throw new Error(uiMessage(locale, 'persona.changed'))
+    }
+    proof = review ? result.proof : undefined
+    action = await opening?.ask({state, text:review ? result.text : null, agent:endpoint.profile})
+    if (!action || !stillCurrent()) throw voiceRouteError(locale)
+    if (action === 'minimal') return 'minimal'
+    if (action !== (review ? 'approve' : state === 'absent' ? 'create' : 'review')) throw voiceRouteError(locale)
+  }
+}
+
 async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, outId, engine, uiLocale, log, onHandle, review, opening }) {
   if (_localCall) throw new Error(uiMessage(uiLocale, 'call.open'))
   const call = captureCall(endpoint.profile, endpoint, review?.route)
@@ -3350,10 +3657,14 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     // The output-buffer state belongs to the call, not the current media track.
     if (resetDisplay) bus.set({ remoteLevel: 0, remBands: [0, 0, 0, 0, 0, 0] })
   }
-  let openingId = null, nativeAbort = null
+  let openingId = null, nativeAbort = null, personaOpening, personaTicket, unlistenCard
   let closed = false, startupPending = true, opened = false
   const completeOpening = () => {
     if (closed || opened || (opening && !opening.current())) return
+    // An ACK and a connected peer are both required before focus may move.
+    if (review && !review.valid()) { handle.close(); return }
+    review = null
+    unlistenCard?.(); unlistenCard = null
     opening?.complete()
     opened = !closed
   }
@@ -3394,6 +3705,8 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     if (closed) return
     closed = true
     call.closed = true
+    review = null
+    unlistenCard?.(); unlistenCard = null
     pauseMeter()
     nativeAbort?.abort()
     call.remember = null
@@ -3447,6 +3760,16 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
     requireReview()
     let sess, preference
     if (codex) {
+      // A pinned legacy call may outlive focus changes. Card approval may not:
+      // remember owner transitions even before the initial preference GET settles.
+      let leftOwner = false, preparing = false
+      const currentScope = () => !closed && !leftOwner && endpoint.isCurrent() && (!opening || (opening.current() &&
+        sameVoiceOwner(endpoint, tryVoiceEndpoint(profileSelection))))
+      if (opening) unlistenCard = listenVoiceRouting(() => {
+        if (currentScope()) return
+        leftOwner = true
+        if (preparing) handle.close()
+      })
       try { preference = await readVoicePreference(endpoint) }
       catch (error) {
         if (voiceDiagnostic(error)) throw error
@@ -3457,6 +3780,22 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       if (review && (preference.initialItemsVersion !== 1 || preference.ownerId !== review.ownerId ||
           preference.revision !== review.revision)) throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
       if (review) await checkReviewRoute()
+      if (closed) return handle
+      requireReview()
+      const cardId = crypto.randomUUID()
+      preparing = true
+      const ticket = await preparePersona(endpoint, preference, cardId, opening, uiLocale, currentScope)
+      if (closed) return handle
+      if (ticket) {
+        if (!currentScope()) throw voiceRouteError(uiLocale)
+        personaTicket = ticket
+        call.privateOpening = true
+        personaOpening = cardId
+      } else {
+        unlistenCard?.(); unlistenCard = null
+        personaOpening = cardId
+      }
+      if (review && ticket) await checkReviewRoute()
       if (closed) return handle
       requireReview()
     } else {
@@ -3677,25 +4016,30 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       requireReview()
       const initialItems = review?.items
       opening?.step('opening.codex')
-      openingId = crypto.randomUUID()
+      openingId = personaOpening
       let r2
       try {
         r2 = await endpoint.rest('/codexlive/session', {
           method: 'POST',
-          body: { language: LANGUAGE, ...(bodyProfile ? { profile: bodyProfile } : {}), offer: offer.sdp, openingId, preferenceRevision: preference.revision, preferenceOwnerId: preference.ownerId, ...(initialItems ? { initialItems } : {}) },
+          body: { language: LANGUAGE, ...(bodyProfile ? { profile: bodyProfile } : {}), offer: offer.sdp, openingId, preferenceRevision: preference.revision, preferenceOwnerId: preference.ownerId,
+            ...(personaTicket ? {personaTicket} : {}), ...(initialItems ? { initialItems } : {}) },
           timeoutMs: 120000,
         })
       } catch (error) {
+        const personaCode = voicePreferenceCode(error)
+        if (personaCode === 'PERSONA_OVERRIDE') throw new Error(uiMessage(uiLocale, 'persona.override'))
+        if (personaCode === 'PERSONA_CHANGED' || personaCode === 'PERSONA_UNAVAILABLE') throw new Error(uiMessage(uiLocale, 'persona.changed'))
+        if (voiceDiagnostic(error)) throw error
         if (review) throw new Error(uiMessage(uiLocale, 'continuity.unavailable'))
         const status = httpStatus(error)
         const code = voicePreferenceCode(error)
         if (status === 409 && code !== 'LIVE_BUSY' && !closed) {
           try { await readVoicePreference(endpoint) } catch {}
         }
-        if (voiceDiagnostic(error)) throw error
         if (status === 409 || status === 400 || status === 422 || (status === 503 && code === 'PREFERENCES_UNAVAILABLE')) {
           throw new Error(uiMessage(uiLocale, voicePreferenceMessageKey(error, 'read')))
         }
+        if (personaTicket && !bareRouteFailure(error)) throw new Error(uiMessage(uiLocale, 'call.failed'))
         throw error
       }
       codexSession = r2
@@ -3730,7 +4074,12 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
       call.handoff = (r2.handoff === 'server') ? 'server' : 'client'
       if (_liveRefs?.pc === pc) _liveRefs.threadId = r2.threadId
       opening?.step('opening.rtc', 15000)
-      await pc.setRemoteDescription({ type: 'answer', sdp: r2.answer })
+      try {
+        await pc.setRemoteDescription({ type: 'answer', sdp: r2.answer })
+      } catch {
+        // A browser parse error can quote the SDP. Keep it out of every UI sink.
+        throw new Error(uiMessage(uiLocale, 'call.failed'))
+      }
       if (closed) return handle
       requireReview()
       opening?.step('opening.ack')
@@ -3742,7 +4091,6 @@ async function startLive(ctx, { endpoint, scopedVoice, profileSelection, micId, 
         bus.set({history})
         pushTranscript('sys', uiMessage(uiLocale,history))
       }
-      review = null
     } else {
       opening?.step('opening.session')
       if (typeof AbortController !== 'undefined') nativeAbort = new AbortController()
@@ -4250,7 +4598,98 @@ function micErrorKey(error) {
     : error?.name === 'NotFoundError' ? 'audio.notFound' : 'audio.unavailable'
 }
 
+const DEFAULT_WRITER = {provider:'openai-codex', model:'gpt-6.3-astra-900k'}
+const writerLabel = id => id === DEFAULT_WRITER.model ? 'GPT-6.3 Astra' : id
+const validWriterId = id => validVoiceId(id) && id.length <= 192 && id === id.trim() && !/[\x00-\x1f\x7f]/.test(id)
+
+function writerOptions(result) {
+  const options = new Map()
+  if (!Array.isArray(result?.providers)) return options
+  for (const entry of result.providers) {
+    if (!validWriterId(entry?.id) || !Array.isArray(entry.models)) continue
+    const models = [...new Set(entry.models.filter(validWriterId))]
+    if (models.length) options.set(entry.id, models)
+  }
+  return options
+}
+
+// The voice snapshot authenticates the request but is never edited here.
+// Keep drafts, receipts and pending requests tied to this particular owner.
+function usePersonaWriter({scope, isCurrent}, snapshot, canEdit) {
+  const [view, setView] = useState(null)
+  const ref = useRef(null)
+  const publish = next => { ref.current = next; setView(next) }
+  useEffect(() => {
+    if (!scope?.endpoint || !snapshot || !isCurrent(scope)) return
+    const pending = {scope, snapshot}
+    const current = () => isCurrent(scope) && ref.current === pending
+    publish(pending)
+    Promise.resolve().then(async () => {
+      if (!current()) return
+      let result
+      try { result = await personaRequest(scope.endpoint, snapshot, crypto.randomUUID(), 'writers') } catch {}
+      if (!current()) return
+      const valid = result?.status === 'writers' && validWriterId(result.provider) && validWriterId(result.model)
+      const options = writerOptions(valid ? result : null)
+      const saved = valid ? {provider:result.provider, model:result.model} : DEFAULT_WRITER
+      publish({scope, snapshot, options, saved, ...saved,
+        notice:options.get(saved.provider)?.includes(saved.model) ? null : 'persona.writerUnavailable'})
+    })
+    return () => { ref.current = null }
+  }, [scope, snapshot])
+
+  const active = view?.scope === scope && view?.snapshot === snapshot ? view : null
+  const {provider, model} = active?.saved ? active : DEFAULT_WRITER
+  const options = active?.options
+  const models = options?.get(provider) ?? []
+  const enabled = canEdit && !!options?.size && !active.busy
+  const current = () => enabled && isCurrent(scope) && ref.current === active
+  const canSave = enabled && models.includes(model) && (active.saved.provider !== provider || active.saved.model !== model)
+  const selectProvider = id => {
+    if (!current() || !options.has(id) || id === provider) return
+    publish({...active, provider:id, model:id === active.saved.provider && options.get(id).includes(active.saved.model)
+      ? active.saved.model : options.get(id)[0], notice:null})
+  }
+  const selectModel = id => {
+    if (current() && models.includes(id)) publish({...active, model:id, notice:null})
+  }
+  const save = async () => {
+    if (!canSave || !current()) return
+    const pending = {...active, busy:true, notice:null}
+    publish(pending)
+    let receipt
+    try { receipt = await personaRequest(scope.endpoint, snapshot, crypto.randomUUID(), 'setWriter', {provider, model}) } catch {}
+    if (ref.current !== pending || !isCurrent(scope)) return
+    const saved = receipt?.status === 'saved' && receipt.provider === provider && receipt.model === model
+    publish(saved ? {...active, saved:{provider, model}, notice:'persona.writerSaved'}
+      : {...active, notice:'persona.writerUnavailable'})
+  }
+  return {provider, model, providers:options ? [...options.keys()] : [], models, enabled, canSave,
+    selectProvider, selectModel, save, notice:active?.notice}
+}
+
+// Only the native registry can establish that the canonical path is on this Desktop.
+async function revealPersona(ctx, routing, scope, snapshot) {
+  const endpoint = scope?.endpoint
+  if (!endpoint?.connectionId || !snapshot || !routing.isCurrent(scope)) return 'unavailable'
+  const pin = await reviewedRoute(endpoint)
+  if (!routing.isCurrent(scope) || !pin) return 'unavailable'
+  if (pin.mode !== 'local') return 'remote'
+  if (pin.targetProfile !== endpoint.profile || typeof ctx.os?.revealPath !== 'function') return 'unavailable'
+  const result = await personaRequest(endpoint, snapshot, crypto.randomUUID(), 'locate')
+  if (!routing.isCurrent(scope)) return 'unavailable'
+  if (result?.status === 'absent') return 'missing'
+  if (result?.status !== 'located' || typeof result.path !== 'string') return 'unavailable'
+  const path = result.path.replaceAll('\\', '/')
+  if (!/^(?:[A-Za-z]:)?\/(?!\/)/.test(path) || /[\x00-\x1f\x7f]/.test(path) ||
+      /[:]/.test(path.replace(/^[A-Za-z]:/,'')) || path.split('/').some(part => part === '..' || part === '.') ||
+      !path.endsWith('/talk-desktop-private/VOICE_PERSONA.md')) return 'unavailable'
+  if (!await reviewedRoute(endpoint, pin) || !routing.isCurrent(scope)) return 'unavailable'
+  return await ctx.os.revealPath(result.path) === true ? null : 'unavailable'
+}
+
 function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
+  const [fileStatus, setFileStatus] = useState(null)
   const settings = initialVoiceSettings(ctx)
   const [, refreshLocale] = useState(0)
   const uiLocale = resolveUiLocale(ctx.storage, hostLocale)
@@ -4300,6 +4739,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
   const storedLabel = stored?.desiredVoiceId && capabilities.snapshot && !options.has(codexVoiceValue(stored.desiredVoiceId))
     ? msg('preferences.notCatalogued', {voice: stored.desiredVoiceId}) : stored?.desiredVoiceId ?? defaultLabel
   const canEdit = !!stored && !preference.busy && !preference.loading && !fixedMissing
+  const writer = usePersonaWriter(routing, stored, canEdit)
   const canSelectVoice = option => codex ? canEdit && option.sessionSelectable === 'supported' && capabilities.canChoose(option.id) : !!endpoint && !fixedMissing
   const canSelectDefault = canEdit && capabilities.canChoose(null)
   const selectVoice = value => {
@@ -4327,6 +4767,7 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
     if (settings[key] === value) return
     for (const key of autoChats.keys()) forgetChat(key)
     routing.invalidate()
+    if (activeOpening?.owner === ctx) activeOpening.cancel()
     settings.routeRevision = (settings.routeRevision || 0) + 1
     settings[key] = value
     if (key === 'profile') { setProfile(value); ctx.storage.set(KEY_PROFILE, value) }
@@ -4450,6 +4891,17 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
     jsx('span', { children: msg(key) }),
     help && jsx(VoiceHelp, { locale: uiLocale, topic: msg(key), text: help }),
   ] })
+  const writerField = (key, value, items, onValueChange) => jsxs('div', { style:field, children:[
+    fieldLabel(key, msg(key + 'Help')),
+    jsxs(Select, { value, onValueChange, disabled:!writer.enabled || !items.length, children:[
+      jsx(SelectTrigger, {style:trigStyle, 'aria-label':msg(key),
+        children:jsx(SelectValue, {style:valStyle, children:opt(writerLabel(value))})}),
+      jsxs(SelectContent, {children:[
+        !items.includes(value) && jsx(SelectItem, {value, disabled:true, children:opt(writerLabel(value))}),
+        ...items.map(id => jsx(SelectItem, {value:id, textValue:writerLabel(id), children:opt(writerLabel(id))}, id)),
+      ]}),
+    ]}),
+  ]})
   const notes = voiceCapabilityNotes(capabilities, uiLocale)
   const modelNote = ({key}) => key.startsWith('catalog.model') || key.startsWith('catalog.pagination') || key === 'catalog.requestedModel'
   const voiceHelp = codex ? [
@@ -4557,6 +5009,25 @@ function ConfigForm({ ctx, hostLocale, dense = false, onUiLocaleChange }) {
           children: msg('preferences.reload') }),
         jsx(Button, { variant: 'secondary', size: 'sm', onClick: capabilities.refresh, children: msg('preferences.refresh') })
       ] }),
+      jsxs('div', { style:field, children:[
+        fieldLabel('persona.title', msg('persona.help')),
+        jsx(Button, {type:'button', variant:'secondary', size:'sm', 'data-persona-action':'locate',
+          disabled:!canEdit || (fileStatus?.scope === scope && fileStatus.busy),
+          onClick:async () => {
+            if (!routing.isCurrent(scope) || !stored) return
+            setFileStatus({scope, busy:true})
+            let notice
+            try { notice = await revealPersona(ctx, routing, scope, stored) } catch { notice = 'unavailable' }
+            if (routing.isCurrent(scope)) setFileStatus({scope, notice})
+          }, children:msg('persona.locate')}),
+      ]}),
+      fileStatus?.scope === scope && fileStatus?.notice && jsx('div', {role:'status', children:msg('persona.' + fileStatus.notice)}),
+      codex && jsxs('div', {style:field, children:[
+        writerField('persona.provider', writer.provider, writer.providers, writer.selectProvider),
+        writerField('persona.model', writer.model, writer.models, writer.selectModel),
+        jsx(Button, {type:'button', size:'sm', disabled:!writer.canSave, onClick:writer.save, children:msg('persona.saveWriter')}),
+        writer.notice && jsx('div', {role:'status', style:{fontSize:11}, children:msg(writer.notice)}),
+      ]}),
       jsx(VoicePreviewControl, { locale: uiLocale, endpoint, snapshot: stored, voice: visibleVoice, outputId: outId,
         enabled: !!(codex && endpoint && visibleVoice && selectedOption && canSelectVoice(selectedOption)),
         current: () => routing.isCurrent(scope) }),
@@ -5247,6 +5718,10 @@ function useChatReview(settings, locale, start) {
     if (!grant) window.addEventListener('blur', invalidate)
     target.dispose = () => { off.forEach(fn => fn()); window.removeEventListener('blur', invalidate) }
     target.valid = () => ticket.current === target && target.matches() && (!grant || autoChats.get(grant.key) === grant)
+    target.finish = () => {
+      target.cancelOpening = null
+      if (ticket.current === target) release()
+    }
   }
   const open = visible => {
     if (ticket.current?.sent) return
@@ -5282,7 +5757,7 @@ function useChatReview(settings, locale, start) {
           return items?.length ? items : undefined
         }, grant, status,
         onCancel: fn => { target.cancelOpening = fn },
-        finish: () => { target.cancelOpening = null; if (ticket.current === target) release() }}
+        finish: target.finish }
     } catch {
       if (ticket.current !== target) return null
       release()
@@ -5331,13 +5806,9 @@ function useChatReview(settings, locale, start) {
     target.sent = true
     setPanel(null)
     const items = panel.pairs.filter((_, i) => panel.selected[i]).flat()
-    try {
-      await start({ endpoint: target.endpoint, runtime: target.runtime, route: panel.route, valid: target.valid,
-        onCancel: fn => { target.cancelOpening = fn }, items, ownerId: panel.ownerId, revision: panel.revision })
-    } finally {
-      target.cancelOpening = null
-      if (ticket.current === target) release()
-    }
+    await start({ endpoint: target.endpoint, runtime: target.runtime, route: panel.route, valid: target.valid,
+      onCancel: fn => { target.cancelOpening = fn }, finish: target.finish,
+      items, ownerId: panel.ownerId, revision: panel.revision })
   }
   const action = (label, onClick, disabled = false, primary = false) => jsx(Button, {
     type: 'button', size: 'sm', variant: primary ? 'default' : 'outline', onClick, disabled,
@@ -5388,19 +5859,57 @@ function useChatReview(settings, locale, start) {
 // One opening per plugin, including history reads before the call owns a mic.
 // A cancelled browser permission prompt may outlive this and the next call.
 let activeOpening = null
-function beginOpening(ctx, msg, dismissReview) {
-  let phaseTimer, phase, release
+function beginOpening(ctx, msg, dismissReview, showCard) {
+  let phaseTimer, phase, release, deadline, pending
   const stopped = new Promise(resolve => { release = resolve })
   const current = () => activeOpening === attempt
   const retire = () => {
     activeOpening = null
+    // startLive can return after SDP and ACK, before the peer is connected.
+    // Keep the resumed chat's independent owner and session watches until now.
+    attempt.finishReview?.()
+    attempt.finishReview = null
+    pending?.(null)
     clearTimeout(deadline)
     clearTimeout(phaseTimer)
   }
   const expire = () => attempt.fail(msg('opening.timeout', {step:msg(phase)}), 'opening.timeout')
   const attempt = {
-    owner: ctx, current, handle: null,
+    owner: ctx, current, handle: null, present: showCard,
     wait: task => Promise.race([task, stopped]),
+    async writePersona(request) {
+      // Writing has its own budget. Restore the technical deadline before RTC,
+      // without changing timeouts for ordinary calls or the legacy prompts.
+      if (!current()) return
+      clearTimeout(deadline)
+      attempt.step('persona.writing', PERSONA_WRITE_TIMEOUT)
+      try { if (current()) return await request() }
+      finally {
+        if (current()) {
+          clearTimeout(phaseTimer)
+          deadline = setTimeout(expire, 60000)
+        }
+      }
+    },
+    ask(value) {
+      if (!current()) return Promise.resolve(null)
+      clearTimeout(deadline)
+      clearTimeout(phaseTimer)
+      // Waiting for a human is not a network timeout. Abandon stale reviews.
+      phaseTimer = setTimeout(() => { if (current()) attempt.cancel() }, 300000)
+      return new Promise(resolve => {
+        const finish = action => {
+          if (pending !== finish) return
+          pending = null
+          clearTimeout(phaseTimer)
+          showCard(null)
+          if (current() && action) deadline = setTimeout(expire, 60000)
+          resolve(action)
+        }
+        pending = finish
+        showCard({...value, choose:finish, cancel:() => { if (pending === finish) attempt.cancel() }})
+      })
+    },
     step(key, limit) {
       if (!current()) return
       phase = key
@@ -5430,12 +5939,40 @@ function beginOpening(ctx, msg, dismissReview) {
     },
   }
   activeOpening = attempt
-  const deadline = setTimeout(expire, 60000)
+  deadline = setTimeout(expire, 60000)
   attempt.step('opening.preferences')
   return attempt
 }
 
+function personaPrompt(card, msg) {
+  const state = card.state
+  const action = state === 'absent' ? 'create' : state === 'unapproved' ? 'review' : state === 'review' ? 'approve' : null
+  const label = msg('persona.title')
+  const notice = state === 'absent' ? 'sources' : state === 'review' ? 'disclosure' : state
+  const button = (key, onClick, variant) => jsx(Button, {type:'button', size:'sm', variant,
+    'data-persona-action':key, onClick, children:msg(key === 'cancel' ? 'preferences.cancel' : 'persona.' + key)})
+  return jsxs(Popover, {open:true, onOpenChange:open => { if (!open) card.cancel() }, children:[
+    jsx(PopoverTrigger, {asChild:true, children:jsx('button', {type:'button', 'aria-label':label,
+      style:{fontSize:12, color:'var(--ui-text-secondary)'}, children:label})}),
+    jsx(PopoverContent, {side:'top', align:'start', sideOffset:8, 'aria-label':label, onEscapeKeyDown:card.cancel,
+      style:{width:'min(390px, 90vw)', maxHeight:'min(72vh, var(--radix-popover-content-available-height, 72vh))',
+        overflowY:'auto'}, children:jsxs('div', {style:{display:'grid', gap:10, fontSize:13, overflowWrap:'anywhere'}, children:[
+          jsx('strong', {children:label + ' · ' + card.agent}),
+          jsx('div', {role:action ? 'status' : 'alert', children:msg('persona.' + notice)}),
+          card.text && jsx('bdi', {dir:'auto', tabIndex:0, style:{whiteSpace:'pre-wrap', overflowY:'auto',
+            maxHeight:'32vh', padding:8, border:'1px solid var(--ui-stroke-secondary)', borderRadius:6}, children:card.text}),
+          jsxs('div', {style:{display:'flex', flexWrap:'wrap', gap:6}, children:[
+            action && button(action, () => card.choose(action), 'default'),
+            button('minimal', () => card.choose('minimal'), 'secondary'),
+            button('cancel', card.cancel, 'ghost'),
+          ]}),
+        ]})}),
+  ]})
+}
+
 function ComposerLiveButton({ ctx }) {
+  const [card, showCard] = useState(null)
+  useEffect(() => () => { if (activeOpening?.present === showCard) activeOpening.cancel() }, [])
   const settings = initialVoiceSettings(ctx)
   const hostLocale = useHostUiLocale()?.locale
   const [, refreshLocale] = useState(0)
@@ -5466,10 +6003,10 @@ function ComposerLiveButton({ ctx }) {
   }, [])
 
   const toggle = async (review, independent = false) => {
-    if (activeOpening) { activeOpening.cancel(); return }
-    if (_localCall || bus.live) { window.__talkLiveHandle?.close(); return }
+    if (activeOpening) { review?.finish?.(); activeOpening.cancel(); return }
+    if (_localCall || bus.live) { review?.finish?.(); window.__talkLiveHandle?.close(); return }
     if (!review) continuity.close()
-    const opening = beginOpening(ctx, msg, continuity.close)
+    const opening = beginOpening(ctx, msg, continuity.close, showCard)
     try {
       if (!review && !independent && continuity.grant) {
         opening.step('opening.history')
@@ -5477,6 +6014,7 @@ function ComposerLiveButton({ ctx }) {
         if (!opening.current()) return
         if (!review) { opening.cancel(); return }
       }
+      opening.finishReview = review?.finish
       const { profile, engine } = settings
       opening.step('opening.preferences')
       const endpoint = review?.endpoint ?? voiceEndpoint(profile)
@@ -5491,7 +6029,7 @@ function ComposerLiveButton({ ctx }) {
       if (m.includes('LIVE_SIN_QUOTA')) m = msg('call.quota')
       else if (m.includes('LIVE_HANDOFF_NO_SOPORTADO')) m = msg('call.noHandoff')
       opening.fail(m.slice(0, 240), voiceDiagnostic(e) ?? 'opening.failed')
-    } finally { review?.finish?.() }
+    }
   }
 
   const continuity = useChatReview(settings, uiLocale, toggle)
@@ -5509,7 +6047,8 @@ function ComposerLiveButton({ ctx }) {
     'data-context-menu-skip': 'true',
     style: { display: 'inline-flex', alignItems: 'center', gap: 3 },
     children: [
-      (busy || s.openingIssue) && jsx('span', {
+      card && personaPrompt(card, msg),
+      !card && (busy || s.openingIssue) && jsx('span', {
         role:busy ? 'status' : 'alert', style:{fontSize:11, lineHeight:1.2, maxWidth:145, overflowWrap:'anywhere'},
         children:busy ? msg(s.opening) + '…' : msg(s.openingIssue.reason, {step:msg(s.openingIssue.phase)}),
       }),
@@ -5646,7 +6185,7 @@ function ComposerLiveButton({ ctx }) {
             }) }),
             jsx(PopoverContent, {
               side: 'top', align: 'end', sideOffset: 8,
-              style: { width: 300 },
+              style: { width: 300, maxHeight:'min(85vh, var(--radix-popover-content-available-height, 85vh))', overflowY:'auto' },
               onFocusOutside: e => { try { e.preventDefault() } catch {} },
               children: jsx(ConfigForm, { ctx, hostLocale, onUiLocaleChange: () => refreshLocale(n => n + 1) })
             })

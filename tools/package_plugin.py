@@ -20,6 +20,8 @@ RUNTIME_FILES = (
     'dashboard/live/codex_adapter.py', 'dashboard/live/codex_stdio.py',
     'dashboard/live/contracts.py', 'dashboard/live/migrations.py',
     'dashboard/live/preferences.py', 'dashboard/live/preview.py', 'dashboard/live/sessions.py',
+    'dashboard/live/persona.py', 'dashboard/live/persona_generation.py', 'dashboard/live/persona_store.py',
+    'dashboard/live/persona_review.py', 'dashboard/live/persona_writer.py',
     'dashboard/live/preview-stimulus.mp3',
     'dashboard/talk_vendor/__init__.py', 'dashboard/talk_vendor/talk_auth.py',
     'dashboard/talk_vendor/talk_capabilities.py', 'dashboard/talk_vendor/talk_config.py',

@@ -6,6 +6,19 @@ An older shipped `language_directive.txt`, a blank file or a missing file select
 
 ## Agent identity
 
-Even without chat history, the plugin can send the selected profile's persona and instructions to OpenAI. The host can also supply caller information, memories and working context when no profile is explicitly selected. Section filters and length limits apply. Project instructions are not the voice profile.
+On managed GPT-Live 1.1 calls with Codex `0.173.0` and client handoffs, the [voice profile](../README.md#voice-profile) replaces raw identity sections. The short developer message contains the resolved name, not the free-form profile or chat history. Approved history is separate. The transcript can indicate profile submission, not whether the model followed it. Other engines, older versions and server delegation can still send raw identity, caller, memory and working context.
 
-On managed client calls with Codex `0.173.0` and `gpt-live-1.1-codex`, the backend also sends a short developer message when the filtered persona is available. It uses the resolved name, not free-form profile text or chat history. Approved excerpts are separate. The live transcript can indicate whether the plugin sent the persona. It does not list every piece of context sent or confirm which instructions the model followed.
+The first successful creation uses the new file without a review step. Editing the file triggers a review. Disabling a source can prevent reuse. Manual files may require access to all sources because the plugin cannot verify their provenance. The file stays in place. If the file is private or unavailable, check ownership and permissions rather than opening access to other accounts.
+
+## Profile writer
+
+The plugin makes one Hermes `ctx.llm` request with all eligible passages. It does not impose a character limit or send partial requests. It checks the speaker and the selected source references, and keeps caller details separate. It does not search external memory or submit a chat turn. If the writer cannot accept the input, no partial profile is saved. [OpenAI’s 16,384-token limit](https://developers.openai.com/api/docs/guides/live-conversations#configuration-fields) covers the full GPT-Live startup instructions. The writer receives that constraint; only GPT-Live can confirm acceptance. A refusal does not overwrite your file.
+
+Hermes handles authentication and may use a fallback provider. The plugin requests GPT‑6.3 Astra by default. To allow selection of another provider or model, a profile administrator can grant the following permissions to this plugin if needed:
+
+```sh
+hermes config set plugins.entries.talk-desktop.llm.allow_provider_override true
+hermes config set plugins.entries.talk-desktop.llm.allow_model_override true
+```
+
+A listing does not guarantee model access. On older Hermes hosts without the writer interface, the plugin can offer local extraction and review instead.

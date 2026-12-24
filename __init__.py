@@ -1,17 +1,30 @@
-"""talk-desktop — GPT Live Voice duplex nativo para Hermes Desktop.
-
-El backend del plugin (routes de mint) vive en ``dashboard/plugin_api.py``;
-este paquete no registra tools ni hooks — solo necesita existir pa que el
-plugin loader lo cargue y el dashboard monte sus routes.
-"""
-
-from __future__ import annotations
-
-import logging
-
-_log = logging.getLogger("hermes.plugins.talk-desktop")
+"""GPT Live Voice: bind the profile's own Hermes LLM without exposing a prompt RPC."""
 
 
 def register(ctx) -> None:
-    """No-op registrado: el plugin es una surface de dashboard + desktop."""
-    _log.info("talk-desktop: dashboard API + desktop half (sin tools de agente)")
+    if not callable(getattr(ctx, 'register_rpc', None)) or not callable(getattr(ctx, 'register_auxiliary_task', None)):
+        return
+    from hermes_constants import get_hermes_home
+    from pathlib import Path
+
+    home = Path(get_hermes_home()).resolve(strict=True)
+    ctx.register_auxiliary_task(
+        'talk_desktop_persona', display_name='GPT Live Voice',
+        description='Select faithful passages for a missing voice profile.',
+        defaults={'provider': 'openai-codex', 'model': 'gpt-6.3-astra-900k',
+                  'reasoning_effort': 'minimal', 'timeout': 60},
+    )
+
+    def writer_status(params, **kwargs):
+        # The public method is read-only. Only the authenticated Python API
+        # obtains the local callable, never arbitrary prompt text from an RPC.
+        return {'version': 1}
+
+    def complete(**kwargs):
+        if Path(get_hermes_home()).resolve(strict=True) != home:
+            raise PermissionError('Wrong writer profile')
+        return ctx.llm.complete(**kwargs)
+
+    writer_status.home = home
+    writer_status.complete = complete
+    ctx.register_rpc('writerStatus', writer_status)
